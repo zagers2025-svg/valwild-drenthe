@@ -205,7 +205,27 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(kaart);
 
 let marker;
+// Testvrijwilliger in Drenthe
 
+const vrijwilliger = [52.85, 6.55];
+
+L.marker(vrijwilliger)
+
+  .addTo(kaart)
+
+  .bindPopup("Testvrijwilliger Valwild Drenthe");
+
+L.circle(vrijwilliger, {
+
+  radius: 10000,
+
+  color: 'green',
+
+  fillColor: '#55aa55',
+
+  fillOpacity: 0.15
+
+}).addTo(kaart);
 function plaatsMarker(lat, lng) {
 
   if (marker) kaart.removeLayer(marker);
