@@ -72,7 +72,23 @@ button {
 
 </style>
 
-</head>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+
+#kaart {
+
+  height: 450px;
+
+  width: 100%;
+
+  margin-top: 20px;
+
+  border-radius: 10px;
+
+}
+
+</style></head>
 
 <body>
 
@@ -166,7 +182,75 @@ function melden() {
 
 </script>
 
-</body>
+<h2>Locatie aanrijding</h2>
+
+<p>Klik op de kaart om de locatie van het aangereden wild aan te wijzen.</p>
+
+<div id="kaart"></div>
+
+<button onclick="gpsLocatie()">Gebruik mijn GPS-locatie</button>
+
+<p id="gpsStatus"></p>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const kaart = L.map('kaart').setView([52.85, 6.55], 9);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+  attribution: '&copy; OpenStreetMap'
+
+}).addTo(kaart);
+
+let marker;
+
+function plaatsMarker(lat, lng) {
+
+  if (marker) kaart.removeLayer(marker);
+
+  marker = L.marker([lat, lng]).addTo(kaart);
+
+  document.getElementById('locatie').value =
+
+    lat.toFixed(6) + ', ' + lng.toFixed(6);
+
+}
+
+kaart.on('click', function(e) {
+
+  plaatsMarker(e.latlng.lat, e.latlng.lng);
+
+});
+
+function gpsLocatie() {
+
+  navigator.geolocation.getCurrentPosition(function(p) {
+
+    const lat = p.coords.latitude;
+
+    const lng = p.coords.longitude;
+
+    kaart.setView([lat, lng], 15);
+
+    plaatsMarker(lat, lng);
+
+    document.getElementById('gpsStatus').innerText =
+
+      'GPS-locatie opgehaald';
+
+  }, function() {
+
+    document.getElementById('gpsStatus').innerText =
+
+      'GPS-locatie kon niet worden opgehaald';
+
+  });
+
+}
+
+</script></body>
 
 </html>
 
