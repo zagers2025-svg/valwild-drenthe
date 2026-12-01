@@ -1,9 +1,174 @@
 <!DOCTYPE html>
+
 <html lang="nl">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Valwild Drenthe</title>
-<style>body {font-family: Arial, sans-serif;background: #eef2ed;margin: 0;padding: 20px;}.container {max-width: 600px;
+
+<style>
+
+body {
+
+  font-family: Arial, sans-serif;
+
+  background: #eef2ed;
+
+  margin: 0;
+
+  padding: 20px;
+
+}
+
+.container {
+
+  max-width: 600px;
+
+  margin: auto;
+
+  background: white;
+
+  padding: 22px;
+
+  border-radius: 12px;
+
+}
+
+h1 { color: #285b36; }
+
+label { display: block; margin-top: 15px; }
+
+input, select, textarea, button {
+
+  width: 100%;
+
+  padding: 12px;
+
+  margin-top: 6px;
+
+  box-sizing: border-box;
+
+  font-size: 16px;
+
+}
+
+button {
+
+  background: #285b36;
+
+  color: white;
+
+  border: none;
+
+  border-radius: 6px;
+
+  margin-top: 20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Valwild Drenthe</h1>
+
+<p>Lokatiemelding voor aanrijdingen met wild</p>
+
+<label>Naam melder</label>
+
+<input id="naam" placeholder="Uw naam">
+
+<label>Telefoonnummer</label>
+
+<input id="telefoon" type="tel" placeholder="Uw telefoonnummer">
+
+<label>Soort wild</label>
+
+<select id="wild">
+
+<option>Ree</option>
+
+<option>Hert</option>
+
+<option>Wild zwijn</option>
+
+<option>Anders</option>
+
+</select>
+
+<label>Locatie van de aanrijding</label>
+
+<textarea id="locatie" placeholder="Straat, plaats of omschrijving"></textarea>
+
+<button onclick="locatie()">Gebruik mijn GPS-locatie</button>
+
+<p id="gps"></p>
+
+<button onclick="melden()">Melding voorbereiden</button>
+
+</div>
+
+<script>
+
+function locatie() {
+
+  if (!navigator.geolocation) {
+
+    document.getElementById("gps").innerText = "GPS niet beschikbaar";
+
+    return;
+
+  }
+
+  navigator.geolocation.getCurrentPosition(function(p) {
+
+    document.getElementById("locatie").value =
+
+      p.coords.latitude + ", " + p.coords.longitude;
+
+    document.getElementById("gps").innerText = "Locatie opgehaald";
+
+  }, function() {
+
+    document.getElementById("gps").innerText =
+
+      "Locatie niet beschikbaar. Vul deze handmatig in.";
+
+  });
+
+}
+
+function melden() {
+
+  const tekst =
+
+    "VALWILD DRÈNTHE\n" +
+
+    "Melder: " + document.getElementById("naam").value + "\n" +
+
+    "Telefoon: " + document.getElementById("telefoon").value + "\n" +
+
+    "Wild: " + document.getElementById("wild").value + "\n" +
+
+    "Locatie: " + document.getElementById("locatie").value;
+
+  alert(tekst);
+
+}
+
+</script>
+
+</body>
+
+</html>
+
 
 
