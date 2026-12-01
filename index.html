@@ -132,6 +132,56 @@ button {
 
 </div>
 
+function voegVrijwilligerToe() {
+
+  const naam = document.getElementById('vrijwilligerNaam').value;
+
+  const telefoon = document.getElementById('vrijwilligerTelefoon').value;
+
+  const lat = Number(document.getElementById('vrijwilligerLat').value);
+
+  const lng = Number(document.getElementById('vrijwilligerLng').value);
+
+  if (!naam || !telefoon ||
+
+      !document.getElementById('vrijwilligerLat').value ||
+
+      !document.getElementById('vrijwilligerLng').value ||
+
+      !Number.isFinite(lat) || !Number.isFinite(lng) ||
+
+      lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+
+    alert('Vul alle gegevens en geldige coördinaten in.');
+
+    return;
+
+  }
+
+  L.marker([lat, lng])
+
+    .addTo(kaart)
+
+    .bindPopup('Vrijwilliger: ' + naam);
+
+  L.circle([lat, lng], {
+
+    radius: 10000,
+
+    color: 'green',
+
+    fillOpacity: 0.15
+
+  }).addTo(kaart);
+
+  document.getElementById('vrijwilligersLijst').textContent =
+
+    'Vrijwilliger toegevoegd: ' + naam;
+
+  kaart.setView([lat, lng], 11);
+
+}
+
 <script>
 
 function locatie() {
