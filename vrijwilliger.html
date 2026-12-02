@@ -1,1 +1,169 @@
+<!DOCTYPE html>
+
+<html lang="nl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Valwild Drenthe - Vrijwilliger</title>
+
+<link rel="stylesheet"
+
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+
+body {
+
+  font-family: Arial, sans-serif;
+
+  padding: 20px;
+
+  background: #f3f5f3;
+
+}
+
+h2 {
+
+  color: #245c32;
+
+}
+
+input, button {
+
+  width: 100%;
+
+  padding: 12px;
+
+  margin: 8px 0;
+
+  box-sizing: border-box;
+
+  font-size: 16px;
+
+}
+
+button {
+
+  background: #267c38;
+
+  color: white;
+
+  border: none;
+
+  border-radius: 6px;
+
+}
+
+#kaart {
+
+  height: 400px;
+
+  margin-top: 15px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Valwild Drenthe - Vrijwilliger</h2>
+
+<label>Naam vrijwilliger</label>
+
+<input id="naam" placeholder="Uw naam">
+
+<label>Telefoonnummer</label>
+
+<input id="telefoon" type="tel"
+
+placeholder="Uw telefoonnummer">
+
+<button onclick="haalLocatieOp()">
+
+Mijn GPS-locatie ophalen
+
+</button>
+
+<p id="status">Locatie nog niet opgehaald.</p>
+
+<div id="kaart"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+const kaart = L.map('kaart').setView([52.7, 6.5], 10);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+  attribution: '&copy; OpenStreetMap'
+
+}).addTo(kaart);
+
+let cirkel;
+
+let marker;
+
+function haalLocatieOp() {
+
+  if (!navigator.geolocation) {
+
+    alert("GPS wordt niet ondersteund.");
+
+    return;
+
+  }
+
+  navigator.geolocation.getCurrentPosition(function(pos) {
+
+    const lat = pos.coords.latitude;
+
+    const lng = pos.coords.longitude;
+
+    if (marker) kaart.removeLayer(marker);
+
+    if (cirkel) kaart.removeLayer(cirkel);
+
+    marker = L.marker([lat, lng]).addTo(kaart);
+
+    marker.bindPopup("Testvrijwilliger").openPopup();
+
+    cirkel = L.circle([lat, lng], {
+
+      radius: 10000,
+
+      color: "green",
+
+      fillColor: "green",
+
+      fillOpacity: 0.15
+
+    }).addTo(kaart);
+
+    kaart.setView([lat, lng], 11);
+
+    document.getElementById("status").innerText =
+
+      "GPS-locatie succesvol opgehaald.";
+
+  }, function() {
+
+    alert("GPS-locatie kon niet worden opgehaald.");
+
+  });
+
+}
+
+</script>
+
+</body>
+
+</html>
+
 
