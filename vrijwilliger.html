@@ -96,8 +96,22 @@ Mijn GPS-locatie ophalen
 
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
-<script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+  
+const SUPABASE_URL = "https://mrfevkkyxnmahsvcjuyp.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_Ho7tHTzPqsAslnExAjyqSg_thY85HPo";
+const supabase = window.supabase.createClient(
+
+  SUPABASE_URL,
+
+  SUPABASE_KEY
+
+);
+  
+  
 const kaart = L.map('kaart').setView([52.7, 6.5], 10);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
