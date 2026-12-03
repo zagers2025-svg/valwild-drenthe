@@ -110,7 +110,28 @@ const supabase = window.supabase.createClient(
   SUPABASE_KEY
 
 );
-  
+
+  async function laadVrijwilligers() {
+
+  const { data, error } = await supabase
+
+    .from('vrijwilligers')
+
+    .select('*');
+
+  if (error) {
+
+    console.error('Fout bij ophalen:', error);
+
+    return;
+
+  }
+
+  console.log('Vrijwilligers:', data);
+
+}
+
+  laadVrijwilligers();
   
 const kaart = L.map('kaart').setView([52.7, 6.5], 10);
 
