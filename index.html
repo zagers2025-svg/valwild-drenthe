@@ -192,21 +192,15 @@ Vul dan hieronder het adres van de aanrijding in.
 
 <label for="straat">Straat</label>
 
-<input id="straat" type="text"
-
-placeholder="Naam van de straat">
+<input id="straat" type="text" placeholder="Naam van de straat">
 
 <label for="huisnummer">Huisnummer</label>
 
-<input id="huisnummer" type="text"
-
-placeholder="Huisnummer (indien bekend)">
+<input id="huisnummer" type="text" placeholder="Huisnummer (indien bekend)">
 
 <label for="plaats">Plaats</label>
 
-<input id="plaats" type="text"
-
-placeholder="Plaatsnaam">
+<input id="plaats" type="text" placeholder="Plaatsnaam">
 
 <button type="button" onclick="zoekAdres()">
 
@@ -358,7 +352,7 @@ function plaatsMarker(lat, lng) {
 
 }
 
-// GPS ophalen
+// GPS ophalen - verbeterde versie
 
 function gpsLocatie() {
 
@@ -368,13 +362,27 @@ function gpsLocatie() {
 
   if (!navigator.geolocation) {
 
-    status.innerText = "GPS wordt niet ondersteund.";
+    status.innerText =
+
+      "Deze telefoon ondersteunt geen GPS-locatie.";
 
     return;
 
   }
 
-  status.innerText = "Locatie wordt opgehaald...";
+  if (!window.isSecureContext) {
+
+    status.innerText =
+
+      "Locatie werkt alleen via een beveiligde HTTPS-verbinding.";
+
+    return;
+
+  }
+
+  status.innerText =
+
+    "GPS-locatie wordt opgehaald. Even geduld...";
 
   navigator.geolocation.getCurrentPosition(
 
@@ -390,15 +398,43 @@ function gpsLocatie() {
 
       status.innerText =
 
-        "GPS-locatie opgehaald. Controleer de kaart.";
+        "GPS-locatie gevonden! Controleer de blauwe marker op de kaart.";
 
     },
 
     function(fout) {
 
-      status.innerText =
+      if (fout.code === 1) {
 
-        "GPS niet beschikbaar. Vul het adres handmatig in.";
+        status.innerText =
+
+          "Locatietoegang geweigerd. Geef Safari toestemming voor locatiegebruik.";
+
+      }
+
+      else if (fout.code === 2) {
+
+        status.innerText =
+
+          "GPS-signaal niet beschikbaar. Probeer het opnieuw.";
+
+      }
+
+      else if (fout.code === 3) {
+
+        status.innerText =
+
+          "GPS ophalen duurt te lang. Probeer het opnieuw.";
+
+      }
+
+      else {
+
+        status.innerText =
+
+          "GPS werkt momenteel niet. Probeer het opnieuw.";
+
+      }
 
     },
 
@@ -406,7 +442,7 @@ function gpsLocatie() {
 
       enableHighAccuracy: true,
 
-      timeout: 15000,
+      timeout: 30000,
 
       maximumAge: 0
 
