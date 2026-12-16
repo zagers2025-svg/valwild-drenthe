@@ -1,1 +1,206 @@
+<!DOCTYPE html>
+
+<html lang="nl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Valwild Drenthe - Coördinator</title>
+
+<style>
+
+body {
+
+  font-family: Arial, sans-serif;
+
+  max-width: 600px;
+
+  margin: 30px auto;
+
+  padding: 20px;
+
+  background: #f3f5f2;
+
+}
+
+h2 {
+
+  color: #285b35;
+
+}
+
+label {
+
+  display: block;
+
+  margin-top: 20px;
+
+  font-weight: bold;
+
+}
+
+select, input, button {
+
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 13px;
+
+  margin-top: 7px;
+
+  font-size: 16px;
+
+}
+
+button {
+
+  margin-top: 25px;
+
+  background: #28743b;
+
+  color: white;
+
+  border: none;
+
+  border-radius: 6px;
+
+  font-weight: bold;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Valwild Drenthe</h2>
+
+<h3>Meldingsformulier versturen</h3>
+
+<label for="coordinator">Naam coördinator</label>
+
+<select id="coordinator">
+
+  <option value="">Kies uw naam</option>
+
+  <option value="31623332155">P. Sluis</option>
+
+  <option value="31651982181">N. Siegers</option>
+
+  <option value="31646434208">H. Jeuring</option>
+
+  <option value="31653134266">J. Zagers</option>
+
+</select>
+
+<label for="telefoon">Mobiele nummer melder</label>
+
+<input
+
+  id="telefoon"
+
+  type="tel"
+
+  placeholder="Bijvoorbeeld 06 12345678"
+
+>
+
+<button onclick="verstuurLink()">
+
+  Verstuur meldingsformulier via WhatsApp
+
+</button>
+
+<script>
+
+function verstuurLink() {
+
+  const keuze = document.getElementById("coordinator");
+
+  const telefoon = document.getElementById("telefoon").value.trim();
+
+  const coordinatorNummer = keuze.value;
+
+  const coordinatorNaam =
+
+    keuze.options[keuze.selectedIndex].text;
+
+  if (!coordinatorNummer) {
+
+    alert("Kies eerst uw naam als coördinator.");
+
+    return;
+
+  }
+
+  let melderNummer = telefoon.replace(/[^0-9]/g, "");
+
+  if (melderNummer.startsWith("06")) {
+
+    melderNummer = "31" + melderNummer.substring(1);
+
+  } else if (melderNummer.startsWith("0031")) {
+
+    melderNummer = melderNummer.substring(2);
+
+  }
+
+  if (!/^316[0-9]{8}$/.test(melderNummer)) {
+
+    alert("Vul een geldig Nederlands mobiel nummer in.");
+
+    return;
+
+  }
+
+  const formulierLink = new URL(
+
+    "index.html",
+
+    window.location.href
+
+  );
+
+  formulierLink.searchParams.set(
+
+    "coordinator",
+
+    coordinatorNummer
+
+  );
+
+  formulierLink.searchParams.set(
+
+    "coordinatorNaam",
+
+    coordinatorNaam
+
+  );
+
+  const bericht =
+
+    "Valwild Drenthe: vul alstublieft het meldingsformulier in via deze link:\n\n" +
+
+    formulierLink.href;
+
+  const whatsappLink =
+
+    "https://wa.me/" + melderNummer +
+
+    "?text=" + encodeURIComponent(bericht);
+
+  window.location.href = whatsappLink;
+
+}
+
+</script>
+
+</body>
+
+</html>
 
