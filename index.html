@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Valwild Drenthe - Lokatiemelding</title>
+<title>Valwild Drenthe - Melding aanrijding ree</title>
 
 <link rel="stylesheet"
 
@@ -42,7 +42,11 @@ body {
 
 }
 
-h1 { color: #285b36; }
+h1 {
+
+  color: #285b36;
+
+}
 
 button, textarea, input {
 
@@ -88,7 +92,11 @@ input, textarea {
 
 }
 
-textarea { min-height: 80px; }
+textarea {
+
+  min-height: 80px;
+
+}
 
 #kaart {
 
@@ -130,6 +138,18 @@ label {
 
 }
 
+.uitleg {
+
+  background: #f3f6f2;
+
+  padding: 12px;
+
+  border-radius: 8px;
+
+  line-height: 1.5;
+
+}
+
 </style>
 
 </head>
@@ -140,7 +160,15 @@ label {
 
 <h1>Valwild Drenthe</h1>
 
-<p><strong>Locatiemelding aanrijding met wild</strong></p>
+<h3>Melding aanrijding met een ree</h3>
+
+<p>
+
+U heeft een aanrijding met een ree gemeld.
+
+Geef hieronder de locatie van de aanrijding door.
+
+</p>
 
 <h3>Hoe wilt u de locatie doorgeven?</h3>
 
@@ -164,15 +192,21 @@ Vul dan hieronder het adres van de aanrijding in.
 
 <label for="straat">Straat</label>
 
-<input id="straat" type="text" placeholder="Naam van de straat">
+<input id="straat" type="text"
+
+placeholder="Naam van de straat">
 
 <label for="huisnummer">Huisnummer</label>
 
-<input id="huisnummer" type="text" placeholder="Huisnummer (indien bekend)">
+<input id="huisnummer" type="text"
+
+placeholder="Huisnummer (indien bekend)">
 
 <label for="plaats">Plaats</label>
 
-<input id="plaats" type="text" placeholder="Plaatsnaam">
+<input id="plaats" type="text"
+
+placeholder="Plaatsnaam">
 
 <button type="button" onclick="zoekAdres()">
 
@@ -194,7 +228,7 @@ Geef de locatie door via GPS of vul het adres in.
 
 </p>
 
-<h3>Locatie aanrijding</h3>
+<h3>Locatie aanrijding ree</h3>
 
 <p>
 
@@ -216,11 +250,27 @@ U kunt de marker verslepen.
 
 placeholder="Bijvoorbeeld: achter dikke boom, in de berm of in de sloot."></textarea>
 
+<div class="uitleg">
+
+<strong>Bijna klaar!</strong>
+
+<p>
+
+Controleer de gegevens en de locatie op de kaart.
+
+Druk daarna op de groene knop.
+
+WhatsApp opent met uw melding. Controleer het bericht en druk daar op Verzenden.
+
+</p>
+
+</div>
+
 <button type="button" id="verstuurKnop"
 
 onclick="melden()" disabled>
 
-Verstuur locatie naar coördinator
+VERSTUUR MELDING NAAR DE COÖRDINATOR
 
 </button>
 
@@ -282,7 +332,7 @@ function plaatsMarker(lat, lng) {
 
   }).addTo(kaart);
 
-  marker.bindPopup("Locatie aanrijding").openPopup();
+  marker.bindPopup("Locatie aanrijding ree").openPopup();
 
   marker.on('dragend', function(e) {
 
@@ -524,27 +574,31 @@ function melden() {
 
   const tekst =
 
-    "VALWILD DRENTHE - AANRIJDING MET WILD\n\n" +
+    "VALWILD DRENTHE – NIEUWE MELDING AANRIJDING REE\n\n" +
+
+    "Er is een aanrijding met een ree gemeld.\n\n" +
 
     "Dienstdoende coördinator: " + coordinatorNaam + "\n\n" +
 
-    "Locatie aanrijding:\n" +
+    "GEGEVENS VAN DE MELDING:\n" +
 
-    (adres ? adres + "\n" : "") +
+    "Straat: " + (straat || "Niet ingevuld") + "\n" +
 
-    "Locatiebron: " + locatieBron + "\n" +
+    "Huisnummer: " + (huisnummer || "Niet bekend") + "\n" +
 
-    "Breedtegraad: " + lat + "\n" +
+    "Plaats: " + (plaats || "Niet ingevuld") + "\n\n" +
 
-    "Lengtegraad: " + lng + "\n\n" +
+    "Locatiebron: " + locatieBron + "\n\n" +
 
-    "Kaart: " + kaartLink + "\n\n" +
+    "LOCATIE OP DE KAART:\n" +
+
+    kaartLink + "\n\n" +
 
     "Opmerking: " +
 
     (opmerking || "Geen aanvullende opmerkingen.") +
 
-    "\n\nMelding via Valwild Drenthe.";
+    "\n\nGraag deze melding in behandeling nemen en een vrijwilliger inschakelen.";
 
   const whatsappLink =
 
