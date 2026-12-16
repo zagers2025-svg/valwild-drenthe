@@ -48,33 +48,17 @@ h1 {
 
 }
 
-label {
-
-  display: block;
-
-  margin-top: 15px;
-
-  font-weight: bold;
-
-}
-
-input, textarea, button {
+button, textarea {
 
   width: 100%;
 
-  padding: 12px;
+  padding: 14px;
 
-  margin-top: 6px;
+  margin-top: 15px;
 
   box-sizing: border-box;
 
   font-size: 16px;
-
-}
-
-textarea {
-
-  min-height: 80px;
 
 }
 
@@ -88,9 +72,25 @@ button {
 
   border-radius: 6px;
 
-  margin-top: 15px;
-
   cursor: pointer;
+
+}
+
+button:disabled {
+
+  background: #999;
+
+  cursor: not-allowed;
+
+}
+
+textarea {
+
+  min-height: 80px;
+
+  border: 1px solid #ccc;
+
+  border-radius: 6px;
 
 }
 
@@ -126,41 +126,45 @@ button {
 
 <p><strong>Lokatiemelding aanrijding met wild</strong></p>
 
-<label>Straat</label>
-
-<input id="straat" placeholder="Straatnaam">
-
-<label>Huisnummer</label>
-
-<input id="huisnummer" placeholder="Huisnummer">
-
-<label>Plaats</label>
-
-<input id="plaats" placeholder="Plaatsnaam">
-
-<label>Opmerking</label>
-
-<textarea id="opmerking"
-
-placeholder="Eventuele bijzonderheden"></textarea>
-
 <button type="button" onclick="gpsLocatie()">
 
-Gebruik mijn GPS-locatie
+Gebruik mijn locatie
 
 </button>
 
-<p id="gpsStatus" class="status"></p>
+<button type="button" onclick="aanpassenLocatie()">
+
+Aanpassen locatie
+
+</button>
+
+<p id="gpsStatus" class="status">
+
+Haal uw locatie op.
+
+</p>
 
 <h3>Locatie aanrijding</h3>
 
-<p>Klik op de kaart om de locatie van het aangereden wild aan te wijzen.</p>
+<p>
+
+Controleer of de blauwe marker op de juiste plek staat.
+
+</p>
 
 <div id="kaart"></div>
 
-<button type="button" onclick="melden()">
+<label for="opmerking"><strong>Opmerking (optioneel)</strong></label>
 
-Melding voorbereiden
+<textarea id="opmerking"
+
+placeholder="Bijvoorbeeld: achter dikke boom, in de berm of in de sloot."></textarea>
+
+<button type="button" id="verstuurKnop"
+
+onclick="melden()" disabled>
+
+Verstuur locatie naar coördinator
 
 </button>
 
@@ -180,15 +184,25 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 }).addTo(kaart);
 
-// Alleen de locatie van de melder
+// Locatiegegevens
 
 let marker = null;
 
 let gpsCoordinaten = null;
 
+let aanpassen = false;
+
+// Marker plaatsen
+
 function plaatsMarker(lat, lng) {
 
-  gpsCoordinaten = {lat: lat, lng: lng};
+  gpsCoordinaten = {
+
+    lat: lat,
+
+    lng: lng
+
+  };
 
   if (marker) {
 
@@ -196,11 +210,37 @@ function plaatsMarker(lat, lng) {
 
   }
 
-  marker = L.marker([lat, lng]).addTo(kaart);
+  marker = L.marker([lat, lng], {
+
+    draggable: true
+
+  }).addTo(kaart);
 
   marker.bindPopup("Locatie aanrijding").openPopup();
 
+  // Marker kan ook versleept worden
+
+  marker.on('dragend', function(e) {
+
+    const positie = e.target.getLatLng();
+
+    gpsCoordinaten = {
+
+      lat: positie.lat,
+
+      lng: positie.lng
+
+    };
+
+    document.getElementById('gpsStatus').innerText =
+
+      "Locatie aangepast. Controleer de positie.";
+
+  });
+
   kaart.setView([lat, lng], 15);
+
+  document.getElementById('verstuurKnop').disabled = false;
 
 }
 
@@ -209,6 +249,8 @@ function plaatsMarker(lat, lng) {
 function gpsLocatie() {
 
   const status = document.getElementById('gpsStatus');
+
+  aanpassen = false;
 
   if (!navigator.geolocation) {
 
@@ -230,7 +272,7 @@ function gpsLocatie() {
 
       plaatsMarker(lat, lng);
 
-      status.innerText = "GPS-locatie opgehaald.";
+      status.innerText = "GPS-locatie opgehaald. Controleer de kaart.";
 
     },
 
@@ -238,7 +280,7 @@ function gpsLocatie() {
 
       status.innerText =
 
-      "GPS niet beschikbaar. Wijs de locatie aan op de kaart.";
+        "GPS niet beschikbaar. Probeer opnieuw of pas de locatie aan op de kaart.";
 
     },
 
@@ -256,69 +298,83 @@ function gpsLocatie() {
 
 }
 
-// Zelf locatie aanwijzen op de kaart
+// Locatie aanpassen
 
-kaart.on('click', function(e) {
+function aanpassenLocatie() {
 
-  plaatsMarker(e.latlng.lat, e.latlng.lng);
+  aanpassen = true;
 
   document.getElementById('gpsStatus').innerText =
 
-  "Locatie op de kaart geselecteerd.";
+    "Tik op de kaart om de juiste locatie aan te wijzen. U kunt ook de blauwe marker verslepen.";
+
+}
+
+// Klik op kaart om locatie te wijzigen
+
+kaart.on('click', function(e) {
+
+  if (!aanpassen) return;
+
+  plaatsMarker(e.latlng.lat, e.latlng.lng);
+
+  aanpassen = false;
+
+  document.getElementById('gpsStatus').innerText =
+
+    "Locatie aangepast. Controleer de positie.";
 
 });
 
-// Melding voorbereiden
+// Melding versturen via WhatsApp
 
 function melden() {
 
-  const straat = document.getElementById('straat').value.trim();
-
-  const huisnummer = document.getElementById('huisnummer').value.trim();
-
-  const plaats = document.getElementById('plaats').value.trim();
-
-  const opmerking = document.getElementById('opmerking').value.trim();
-
-  if (!straat || !huisnummer || !plaats) {
-
-    alert("Vul straat, huisnummer en plaats in.");
-
-    return;
-
-  }
-
   if (!gpsCoordinaten) {
 
-    alert("Haal eerst de GPS-locatie op of wijs de locatie aan op de kaart.");
+    alert("Haal eerst uw locatie op of pas de locatie aan.");
 
     return;
 
   }
+
+  const opmerking =
+
+    document.getElementById('opmerking').value.trim();
+
+  const lat = gpsCoordinaten.lat;
+
+  const lng = gpsCoordinaten.lng;
+
+  const kaartLink =
+
+    "https://www.google.com/maps?q=" + lat + "," + lng;
 
   const tekst =
 
-    "VALWILD DRENTHE - AANRIJDING REE\n\n" +
+    "VALWILD DRENTHE - AANRIJDING MET WILD\n\n" +
 
-    "Straat: " + straat + "\n" +
+    "Locatie aanrijding:\n" +
 
-    "Huisnummer: " + huisnummer + "\n" +
+    "Breedtegraad: " + lat + "\n" +
 
-    "Plaats: " + plaats + "\n" +
+    "Lengtegraad: " + lng + "\n\n" +
 
-    "Opmerking: " + opmerking + "\n\n" +
+    "Kaart: " + kaartLink + "\n\n" +
 
-    "GPS-locatie:\n" +
+    "Opmerking: " +
 
-    "Breedtegraad: " + gpsCoordinaten.lat + "\n" +
+    (opmerking || "Geen aanvullende opmerkingen.") +
 
-    "Lengtegraad: " + gpsCoordinaten.lng + "\n" +
+    "\n\n" +
 
-    "Kaart: https://www.google.com/maps?q=" +
+    "Melding via Valwild Drenthe.";
 
-    gpsCoordinaten.lat + "," + gpsCoordinaten.lng;
+  const whatsappLink =
 
-  alert(tekst);
+    "https://wa.me/?text=" + encodeURIComponent(tekst);
+
+  window.location.href = whatsappLink;
 
 }
 
@@ -327,7 +383,4 @@ function melden() {
 </body>
 
 </html>
-
-
-
 
