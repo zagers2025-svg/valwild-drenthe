@@ -8,7 +8,11 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Valwild Drenthe</title>
+<title>Valwild Drenthe - Lokatiemelding</title>
+
+<link rel="stylesheet"
+
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 
@@ -20,7 +24,7 @@ body {
 
   margin: 0;
 
-  padding: 20px;
+  padding: 15px;
 
 }
 
@@ -32,17 +36,29 @@ body {
 
   background: white;
 
-  padding: 22px;
+  padding: 20px;
 
   border-radius: 12px;
 
 }
 
-h1 { color: #285b36; }
+h1 {
 
-label { display: block; margin-top: 15px; }
+  color: #285b36;
 
-input, select, textarea, button {
+}
+
+label {
+
+  display: block;
+
+  margin-top: 15px;
+
+  font-weight: bold;
+
+}
+
+input, textarea, button {
 
   width: 100%;
 
@@ -56,6 +72,12 @@ input, select, textarea, button {
 
 }
 
+textarea {
+
+  min-height: 80px;
+
+}
+
 button {
 
   background: #285b36;
@@ -66,29 +88,35 @@ button {
 
   border-radius: 6px;
 
-  margin-top: 20px;
+  margin-top: 15px;
+
+  cursor: pointer;
 
 }
 
-</style>
-
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-<style>
-
 #kaart {
 
-  height: 450px;
+  height: 350px;
 
   width: 100%;
 
-  margin-top: 20px;
+  margin-top: 15px;
 
   border-radius: 10px;
 
 }
 
-</style></head>
+.status {
+
+  color: #285b36;
+
+  font-weight: bold;
+
+}
+
+</style>
+
+</head>
 
 <body>
 
@@ -96,154 +124,53 @@ button {
 
 <h1>Valwild Drenthe</h1>
 
-<p>Lokatiemelding voor aanrijdingen met wild</p>
+<p><strong>Lokatiemelding aanrijding met wild</strong></p>
 
-<label>Naam melder</label>
+<label>Straat</label>
 
-<input id="naam" placeholder="Uw naam">
+<input id="straat" placeholder="Straatnaam">
 
-<label>Telefoonnummer</label>
+<label>Huisnummer</label>
 
-<input id="telefoon" type="tel" placeholder="Uw telefoonnummer">
+<input id="huisnummer" placeholder="Huisnummer">
 
-<label>Soort wild</label>
+<label>Plaats</label>
 
-<select id="wild">
+<input id="plaats" placeholder="Plaatsnaam">
 
-<option>Ree</option>
+<label>Opmerking</label>
 
-<option>Hert</option>
+<textarea id="opmerking"
 
-<option>Wild zwijn</option>
+placeholder="Eventuele bijzonderheden"></textarea>
 
-<option>Anders</option>
+<button type="button" onclick="gpsLocatie()">
 
-</select>
+Gebruik mijn GPS-locatie
 
-<label>Locatie van de aanrijding</label>
+</button>
 
-<textarea id="locatie" placeholder="Straat, plaats of omschrijving"></textarea>
+<p id="gpsStatus" class="status"></p>
 
-<button onclick="locatie()">Gebruik mijn GPS-locatie</button>
-
-<p id="gps"></p>
-
-<button onclick="melden()">Melding voorbereiden</button>
-
-</div>
-
-  <script>
-
-function voegVrijwilligerToe() {
-
-  const naam = document.getElementById('vrijwilligerNaam').value;
-
-  const telefoon = document.getElementById('vrijwilligerTelefoon').value;
-
-  const lat = Number(document.getElementById('vrijwilligerLat').value);
-
-  const lng = Number(document.getElementById('vrijwilligerLng').value);
-
-if (!naam || !telefoon ||
-
-      !document.getElementById('vrijwilligerLat').value ||
-
-      !document.getElementById('vrijwilligerLng').value ||
-
-      !Number.isFinite(lat) || !Number.isFinite(lng) ||
-
-      lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-
-    alert('Vul alle gegevens en geldige coördinaten in.');
-
-    return;
-
-  }
-
-  L.marker([lat, lng])
-
-    .addTo(kaart)
-
-    .bindPopup('Vrijwilliger: ' + naam);
-
-  L.circle([lat, lng], {
-
-    radius: 10000,
-
-    color: 'green',
-
-    fillOpacity: 0.15
-
-  }).addTo(kaart);
-
-  document.getElementById('vrijwilligersLijst').textContent =
-
-    'Vrijwilliger toegevoegd: ' + naam;
-
-  kaart.setView([lat, lng], 11);
-}
-
-<script>
-
-function locatie() {
-
-  if (!navigator.geolocation) {
-
-    document.getElementById("gps").innerText = "GPS niet beschikbaar";
-
-    return;
-
-  }
-
-  navigator.geolocation.getCurrentPosition(function(p) {
-
-    document.getElementById("locatie").value =
-
-      p.coords.latitude + ", " + p.coords.longitude;
-
-    document.getElementById("gps").innerText = "Locatie opgehaald";
-
-  }, function() {
-
-    document.getElementById("gps").innerText =
-
-      "Locatie niet beschikbaar. Vul deze handmatig in.";
-
-  });
-
-}
-
-function melden() {
-
-  const tekst =
-
-    "VALWILD DRÈNTHE\n" +
-
-    "Melder: " + document.getElementById("naam").value + "\n" +
-
-    "Telefoon: " + document.getElementById("telefoon").value + "\n" +
-
-    "Wild: " + document.getElementById("wild").value + "\n" +
-
-    "Locatie: " + document.getElementById("locatie").value;
-
-  alert(tekst);
-
-}
-
-</script>
-
-<h2>Locatie aanrijding</h2>
+<h3>Locatie aanrijding</h3>
 
 <p>Klik op de kaart om de locatie van het aangereden wild aan te wijzen.</p>
 
 <div id="kaart"></div>
 
-<button onclick="gpsLocatie()">Gebruik mijn GPS-locatie</button>
+<button type="button" onclick="melden()">
 
-<p id="gpsStatus"></p>
+Melding voorbereiden
+
+</button>
+
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// Kaart van Drenthe
 
 const kaart = L.map('kaart').setView([52.85, 6.55], 10);
 
@@ -253,75 +180,154 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 }).addTo(kaart);
 
-let marker;
-// Testvrijwilliger in Drenthe
+// Alleen de locatie van de melder
 
-const vrijwilliger = [52.85, 6.55];
+let marker = null;
 
-L.marker(vrijwilliger)
+let gpsCoordinaten = null;
 
-  .addTo(kaart)
-
-  .bindPopup("Testvrijwilliger Valwild Drenthe");
-
-L.circle(vrijwilliger, {
-
-  radius: 10000,
-
-  color: 'green',
-
-  fillColor: '#55aa55',
-
-  fillOpacity: 0.15
-
-}).addTo(kaart);
 function plaatsMarker(lat, lng) {
 
-  if (marker) kaart.removeLayer(marker);
+  gpsCoordinaten = {lat: lat, lng: lng};
+
+  if (marker) {
+
+    kaart.removeLayer(marker);
+
+  }
 
   marker = L.marker([lat, lng]).addTo(kaart);
 
-  document.getElementById('locatie').value =
+  marker.bindPopup("Locatie aanrijding").openPopup();
 
-    lat.toFixed(6) + ', ' + lng.toFixed(6);
+  kaart.setView([lat, lng], 15);
 
 }
+
+// GPS ophalen
+
+function gpsLocatie() {
+
+  const status = document.getElementById('gpsStatus');
+
+  if (!navigator.geolocation) {
+
+    status.innerText = "GPS wordt niet ondersteund.";
+
+    return;
+
+  }
+
+  status.innerText = "Locatie wordt opgehaald...";
+
+  navigator.geolocation.getCurrentPosition(
+
+    function(p) {
+
+      const lat = p.coords.latitude;
+
+      const lng = p.coords.longitude;
+
+      plaatsMarker(lat, lng);
+
+      status.innerText = "GPS-locatie opgehaald.";
+
+    },
+
+    function(fout) {
+
+      status.innerText =
+
+      "GPS niet beschikbaar. Wijs de locatie aan op de kaart.";
+
+    },
+
+    {
+
+      enableHighAccuracy: true,
+
+      timeout: 15000,
+
+      maximumAge: 0
+
+    }
+
+  );
+
+}
+
+// Zelf locatie aanwijzen op de kaart
 
 kaart.on('click', function(e) {
 
   plaatsMarker(e.latlng.lat, e.latlng.lng);
 
+  document.getElementById('gpsStatus').innerText =
+
+  "Locatie op de kaart geselecteerd.";
+
 });
 
-function gpsLocatie() {
+// Melding voorbereiden
 
-  navigator.geolocation.getCurrentPosition(function(p) {
+function melden() {
 
-    const lat = p.coords.latitude;
+  const straat = document.getElementById('straat').value.trim();
 
-    const lng = p.coords.longitude;
+  const huisnummer = document.getElementById('huisnummer').value.trim();
 
-    kaart.setView([lat, lng], 15);
+  const plaats = document.getElementById('plaats').value.trim();
 
-    plaatsMarker(lat, lng);
+  const opmerking = document.getElementById('opmerking').value.trim();
 
-    document.getElementById('gpsStatus').innerText =
+  if (!straat || !huisnummer || !plaats) {
 
-      'GPS-locatie opgehaald';
+    alert("Vul straat, huisnummer en plaats in.");
 
-  }, function() {
+    return;
 
-    document.getElementById('gpsStatus').innerText =
+  }
 
-      'GPS-locatie kon niet worden opgehaald';
+  if (!gpsCoordinaten) {
 
-  });
+    alert("Haal eerst de GPS-locatie op of wijs de locatie aan op de kaart.");
+
+    return;
+
+  }
+
+  const tekst =
+
+    "VALWILD DRENTHE - AANRIJDING REE\n\n" +
+
+    "Straat: " + straat + "\n" +
+
+    "Huisnummer: " + huisnummer + "\n" +
+
+    "Plaats: " + plaats + "\n" +
+
+    "Opmerking: " + opmerking + "\n\n" +
+
+    "GPS-locatie:\n" +
+
+    "Breedtegraad: " + gpsCoordinaten.lat + "\n" +
+
+    "Lengtegraad: " + gpsCoordinaten.lng + "\n" +
+
+    "Kaart: https://www.google.com/maps?q=" +
+
+    gpsCoordinaten.lat + "," + gpsCoordinaten.lng;
+
+  alert(tekst);
 
 }
 
-</script></body>
+</script>
+
+</body>
 
 </html>
+
 
 
 
