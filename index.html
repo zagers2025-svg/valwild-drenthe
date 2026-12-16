@@ -42,11 +42,7 @@ body {
 
 }
 
-h1 {
-
-  color: #285b36;
-
-}
+h1 { color: #285b36; }
 
 button, textarea, input {
 
@@ -92,11 +88,7 @@ input, textarea {
 
 }
 
-textarea {
-
-  min-height: 80px;
-
-}
+textarea { min-height: 80px; }
 
 #kaart {
 
@@ -172,21 +164,15 @@ Vul dan hieronder het adres van de aanrijding in.
 
 <label for="straat">Straat</label>
 
-<input id="straat" type="text"
-
-placeholder="Naam van de straat">
+<input id="straat" type="text" placeholder="Naam van de straat">
 
 <label for="huisnummer">Huisnummer</label>
 
-<input id="huisnummer" type="text"
-
-placeholder="Huisnummer (indien bekend)">
+<input id="huisnummer" type="text" placeholder="Huisnummer (indien bekend)">
 
 <label for="plaats">Plaats</label>
 
-<input id="plaats" type="text"
-
-placeholder="Plaatsnaam">
+<input id="plaats" type="text" placeholder="Plaatsnaam">
 
 <button type="button" onclick="zoekAdres()">
 
@@ -264,17 +250,25 @@ let aanpassen = false;
 
 let locatieBron = "";
 
+// Coördinatoren
+
+const coordinatoren = {
+
+  "31623332155": "P. Sluis",
+
+  "31651982181": "N. Siegers",
+
+  "31646434208": "H. Jeuring",
+
+  "31653134266": "J. Zagers"
+
+};
+
 // Marker plaatsen
 
 function plaatsMarker(lat, lng) {
 
-  gpsCoordinaten = {
-
-    lat: lat,
-
-    lng: lng
-
-  };
+  gpsCoordinaten = { lat: lat, lng: lng };
 
   if (marker) {
 
@@ -376,17 +370,11 @@ function gpsLocatie() {
 
 async function zoekAdres() {
 
-  const straat =
+  const straat = document.getElementById('straat').value.trim();
 
-    document.getElementById('straat').value.trim();
+  const huisnummer = document.getElementById('huisnummer').value.trim();
 
-  const huisnummer =
-
-    document.getElementById('huisnummer').value.trim();
-
-  const plaats =
-
-    document.getElementById('plaats').value.trim();
+  const plaats = document.getElementById('plaats').value.trim();
 
   const status = document.getElementById('gpsStatus');
 
@@ -400,15 +388,13 @@ async function zoekAdres() {
 
   const adres =
 
-    straat + " " + huisnummer + ", " + plaats + ", Drenthe, Nederland";
+    straat + " " + huisnummer + ", " + plaats +
+
+    ", Drenthe, Nederland";
 
   status.innerText = "Adres wordt opgezocht...";
 
-  const knop = document.querySelector(
-
-    '.adres button'
-
-  );
+  const knop = document.querySelector('.adres button');
 
   knop.disabled = true;
 
@@ -490,37 +476,35 @@ kaart.on('click', function(e) {
 
 });
 
-// Melding versturen via WhatsApp
+// Melding versturen naar de juiste coördinator
 
 function melden() {
 
-  const straat =
+  const parameters = new URLSearchParams(window.location.search);
 
-    document.getElementById('straat').value.trim();
+  const coordinatorNummer = parameters.get("coordinator");
 
-  const huisnummer =
+  const coordinatorNaam = coordinatoren[coordinatorNummer];
 
-    document.getElementById('huisnummer').value.trim();
+  if (!coordinatorNaam) {
 
-  const plaats =
-
-    document.getElementById('plaats').value.trim();
-
-  const opmerking =
-
-    document.getElementById('opmerking').value.trim();
-
-  if (!gpsCoordinaten && (!straat || !plaats)) {
-
-    alert("Geef eerst een locatie door via GPS of vul minimaal straat en plaats in.");
+    alert("Geen geldige coördinator gevonden. Vraag de coördinator om een nieuwe formulierlink.");
 
     return;
 
   }
 
+  const straat = document.getElementById('straat').value.trim();
+
+  const huisnummer = document.getElementById('huisnummer').value.trim();
+
+  const plaats = document.getElementById('plaats').value.trim();
+
+  const opmerking = document.getElementById('opmerking').value.trim();
+
   if (!gpsCoordinaten) {
 
-    alert("De locatie staat nog niet op de kaart. Zoek het adres op of wijs de locatie handmatig aan op de kaart.");
+    alert("Zoek eerst het adres op of gebruik GPS en controleer de kaart.");
 
     return;
 
@@ -542,6 +526,8 @@ function melden() {
 
     "VALWILD DRENTHE - AANRIJDING MET WILD\n\n" +
 
+    "Dienstdoende coördinator: " + coordinatorNaam + "\n\n" +
+
     "Locatie aanrijding:\n" +
 
     (adres ? adres + "\n" : "") +
@@ -562,7 +548,13 @@ function melden() {
 
   const whatsappLink =
 
-    "https://wa.me/?text=" + encodeURIComponent(tekst);
+    "https://wa.me/" +
+
+    coordinatorNummer +
+
+    "?text=" +
+
+    encodeURIComponent(tekst);
 
   window.location.href = whatsappLink;
 
@@ -573,5 +565,4 @@ function melden() {
 </body>
 
 </html>
-
 
