@@ -48,13 +48,13 @@ h1 {
 
 }
 
-button, textarea {
+button, textarea, input {
 
   width: 100%;
 
   padding: 14px;
 
-  margin-top: 15px;
+  margin-top: 12px;
 
   box-sizing: border-box;
 
@@ -84,13 +84,17 @@ button:disabled {
 
 }
 
-textarea {
-
-  min-height: 80px;
+input, textarea {
 
   border: 1px solid #ccc;
 
   border-radius: 6px;
+
+}
+
+textarea {
+
+  min-height: 80px;
 
 }
 
@@ -114,6 +118,26 @@ textarea {
 
 }
 
+.adres {
+
+  margin-top: 20px;
+
+  padding: 15px;
+
+  background: #f3f6f2;
+
+  border-radius: 8px;
+
+}
+
+label {
+
+  display: block;
+
+  margin-top: 12px;
+
+}
+
 </style>
 
 </head>
@@ -124,23 +148,63 @@ textarea {
 
 <h1>Valwild Drenthe</h1>
 
-<p><strong>Lokatiemelding aanrijding metRee</strong></p>
+<p><strong>Locatiemelding aanrijding met wild</strong></p>
+
+<h3>Hoe wilt u de locatie doorgeven?</h3>
 
 <button type="button" onclick="gpsLocatie()">
 
-Gebruik mijn locatie
+Gebruik mijn locatie als u ter plaatse bent
 
 </button>
 
+<div class="adres">
+
+<h3>Locatie handmatig invullen</h3>
+
+<p>
+
+Bent u niet ter plaatse of kent u de omgeving niet?
+
+Vul dan hieronder het adres van de aanrijding in.
+
+</p>
+
+<label for="straat">Straat</label>
+
+<input id="straat" type="text"
+
+placeholder="Naam van de straat">
+
+<label for="huisnummer">Huisnummer</label>
+
+<input id="huisnummer" type="text"
+
+placeholder="Huisnummer (indien bekend)">
+
+<label for="plaats">Plaats</label>
+
+<input id="plaats" type="text"
+
+placeholder="Plaatsnaam">
+
+<button type="button" onclick="zoekAdres()">
+
+Zoek adres op kaart
+
+</button>
+
+</div>
+
 <button type="button" onclick="aanpassenLocatie()">
 
-Aanpassen locatie
+Aanpassen locatie op de kaart
 
 </button>
 
 <p id="gpsStatus" class="status">
 
-Haal uw locatie op.
+Geef de locatie door via GPS of vul het adres in.
 
 </p>
 
@@ -150,11 +214,17 @@ Haal uw locatie op.
 
 Controleer of de blauwe marker op de juiste plek staat.
 
+U kunt de marker verslepen.
+
 </p>
 
 <div id="kaart"></div>
 
-<label for="opmerking"><strong>Opmerking (optioneel)</strong></label>
+<label for="opmerking">
+
+<strong>Opmerking (optioneel)</strong>
+
+</label>
 
 <textarea id="opmerking"
 
@@ -192,6 +262,8 @@ let gpsCoordinaten = null;
 
 let aanpassen = false;
 
+let locatieBron = "";
+
 // Marker plaatsen
 
 function plaatsMarker(lat, lng) {
@@ -218,8 +290,6 @@ function plaatsMarker(lat, lng) {
 
   marker.bindPopup("Locatie aanrijding").openPopup();
 
-  // Marker kan ook versleept worden
-
   marker.on('dragend', function(e) {
 
     const positie = e.target.getLatLng();
@@ -238,7 +308,7 @@ function plaatsMarker(lat, lng) {
 
   });
 
-  kaart.setView([lat, lng], 15);
+  kaart.setView([lat, lng], 16);
 
   document.getElementById('verstuurKnop').disabled = false;
 
@@ -270,9 +340,13 @@ function gpsLocatie() {
 
       const lng = p.coords.longitude;
 
+      locatieBron = "GPS-locatie";
+
       plaatsMarker(lat, lng);
 
-      status.innerText = "GPS-locatie opgehaald. Controleer de kaart.";
+      status.innerText =
+
+        "GPS-locatie opgehaald. Controleer de kaart.";
 
     },
 
@@ -280,7 +354,7 @@ function gpsLocatie() {
 
       status.innerText =
 
-        "GPS niet beschikbaar. Probeer opnieuw of pas de locatie aan op de kaart.";
+        "GPS niet beschikbaar. Vul het adres handmatig in.";
 
     },
 
@@ -295,6 +369,94 @@ function gpsLocatie() {
     }
 
   );
+
+}
+
+// Adres zoeken op de kaart
+
+async function zoekAdres() {
+
+  const straat =
+
+    document.getElementById('straat').value.trim();
+
+  const huisnummer =
+
+    document.getElementById('huisnummer').value.trim();
+
+  const plaats =
+
+    document.getElementById('plaats').value.trim();
+
+  const status = document.getElementById('gpsStatus');
+
+  if (!straat || !plaats) {
+
+    alert("Vul minimaal straat en plaats in.");
+
+    return;
+
+  }
+
+  const adres =
+
+    straat + " " + huisnummer + ", " + plaats + ", Drenthe, Nederland";
+
+  status.innerText = "Adres wordt opgezocht...";
+
+  const knop = document.querySelector(
+
+    '.adres button'
+
+  );
+
+  knop.disabled = true;
+
+  try {
+
+    const url =
+
+      "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=nl&q=" +
+
+      encodeURIComponent(adres);
+
+    const antwoord = await fetch(url);
+
+    const resultaten = await antwoord.json();
+
+    if (resultaten.length === 0) {
+
+      status.innerText =
+
+        "Adres niet gevonden. Controleer het adres of wijs de locatie handmatig aan op de kaart.";
+
+      return;
+
+    }
+
+    const lat = parseFloat(resultaten[0].lat);
+
+    const lng = parseFloat(resultaten[0].lon);
+
+    locatieBron = "Handmatig ingevuld adres";
+
+    plaatsMarker(lat, lng);
+
+    status.innerText =
+
+      "Adres gevonden. Controleer de blauwe marker op de kaart.";
+
+  } catch (fout) {
+
+    status.innerText =
+
+      "Adres opzoeken is niet gelukt. Probeer het later opnieuw of gebruik de kaart.";
+
+  } finally {
+
+    knop.disabled = false;
+
+  }
 
 }
 
@@ -318,6 +480,8 @@ kaart.on('click', function(e) {
 
   plaatsMarker(e.latlng.lat, e.latlng.lng);
 
+  locatieBron = "Handmatig op kaart aangewezen";
+
   aanpassen = false;
 
   document.getElementById('gpsStatus').innerText =
@@ -330,17 +494,37 @@ kaart.on('click', function(e) {
 
 function melden() {
 
-  if (!gpsCoordinaten) {
+  const straat =
 
-    alert("Haal eerst uw locatie op of pas de locatie aan.");
+    document.getElementById('straat').value.trim();
+
+  const huisnummer =
+
+    document.getElementById('huisnummer').value.trim();
+
+  const plaats =
+
+    document.getElementById('plaats').value.trim();
+
+  const opmerking =
+
+    document.getElementById('opmerking').value.trim();
+
+  if (!gpsCoordinaten && (!straat || !plaats)) {
+
+    alert("Geef eerst een locatie door via GPS of vul minimaal straat en plaats in.");
 
     return;
 
   }
 
-  const opmerking =
+  if (!gpsCoordinaten) {
 
-    document.getElementById('opmerking').value.trim();
+    alert("De locatie staat nog niet op de kaart. Zoek het adres op of wijs de locatie handmatig aan op de kaart.");
+
+    return;
+
+  }
 
   const lat = gpsCoordinaten.lat;
 
@@ -350,11 +534,19 @@ function melden() {
 
     "https://www.google.com/maps?q=" + lat + "," + lng;
 
+  const adres =
+
+    [straat, huisnummer, plaats].filter(Boolean).join(" ");
+
   const tekst =
 
     "VALWILD DRENTHE - AANRIJDING MET WILD\n\n" +
 
     "Locatie aanrijding:\n" +
+
+    (adres ? adres + "\n" : "") +
+
+    "Locatiebron: " + locatieBron + "\n" +
 
     "Breedtegraad: " + lat + "\n" +
 
@@ -366,9 +558,7 @@ function melden() {
 
     (opmerking || "Geen aanvullende opmerkingen.") +
 
-    "\n\n" +
-
-    "Melding via Valwild Drenthe.";
+    "\n\nMelding via Valwild Drenthe.";
 
   const whatsappLink =
 
