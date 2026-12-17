@@ -26,17 +26,11 @@ body {
 
 }
 
-.container {
+h2 {
 
-  background: white;
-
-  padding: 20px;
-
-  border-radius: 12px;
+  color: #285b35;
 
 }
-
-h2 { color: #285b35; }
 
 label {
 
@@ -54,15 +48,17 @@ select, input, button {
 
   box-sizing: border-box;
 
-  padding: 14px;
+  padding: 13px;
 
-  margin-top: 8px;
+  margin-top: 7px;
 
   font-size: 16px;
 
 }
 
 button {
+
+  margin-top: 18px;
 
   background: #28743b;
 
@@ -78,23 +74,17 @@ button {
 
 }
 
-.plak {
+button:active {
 
-  background: #536b83;
+  background: #194d28;
 
 }
 
 .uitleg {
 
-  background: #f3f6f2;
-
-  padding: 12px;
-
-  border-radius: 8px;
+  color: #444;
 
   line-height: 1.5;
-
-  margin-top: 20px;
 
 }
 
@@ -104,11 +94,17 @@ button {
 
 <body>
 
-<div class="container">
-
 <h2>Valwild Drenthe</h2>
 
 <h3>Meldingsformulier versturen</h3>
+
+<p class="uitleg">
+
+Kies uw naam en vul het mobiele nummer van de melder in.
+
+Daarna kunt u het meldingsformulier via WhatsApp versturen.
+
+</p>
 
 <label for="coordinator">Naam coördinator</label>
 
@@ -138,49 +134,19 @@ button {
 
 >
 
-<button type="button" class="plak" onclick="plakNummer()">
+<button type="button" onclick="plakNummer()">
 
-  PLAK GEKOPIEERD TELEFOONNUMMER
+Plak gekopieerd telefoonnummer
 
 </button>
-
-<div class="uitleg">
-
-<strong>Werkwijze</strong>
-
-<p>
-
-Kies uw naam, vul het telefoonnummer van de melder in
-
-en verstuur het formulier via WhatsApp.
-
-</p>
-
-</div>
 
 <button type="button" onclick="verstuurLink()">
 
-  VERSTUUR MELDINGSFORMULIER VIA WHATSAPP
+Verstuur meldingsformulier via WhatsApp
 
 </button>
 
-</div>
-
 <script>
-
-// Laatst gekozen coördinator onthouden
-
-const keuze = document.getElementById("coordinator");
-
-keuze.value = localStorage.getItem("valwildCoordinator") || "";
-
-keuze.addEventListener("change", function() {
-
-  localStorage.setItem("valwildCoordinator", this.value);
-
-});
-
-// Gekopieerd telefoonnummer plakken
 
 async function plakNummer() {
 
@@ -188,29 +154,33 @@ async function plakNummer() {
 
     const tekst = await navigator.clipboard.readText();
 
-    document.getElementById("telefoon").value = tekst;
+    if (tekst.trim()) {
+
+      document.getElementById("telefoon").value = tekst.trim();
+
+    } else {
+
+      alert("Het klembord is leeg. Houd het invoerveld ingedrukt en kies Plak.");
+
+    }
 
   } catch (fout) {
 
-    alert("Plakken is niet gelukt. Houd het invoerveld ingedrukt en kies Plak.");
+    alert("Automatisch plakken lukt niet. Houd het telefoonnummer-veld ingedrukt en kies Plak.");
 
   }
 
 }
 
-// Meldingsformulier versturen
-
 function verstuurLink() {
+
+  const keuze = document.getElementById("coordinator");
+
+  const telefoon = document.getElementById("telefoon").value.trim();
 
   const coordinatorNummer = keuze.value;
 
-  const coordinatorNaam =
-
-    keuze.options[keuze.selectedIndex].text;
-
-  const telefoon =
-
-    document.getElementById("telefoon").value.trim();
+  const coordinatorNaam = keuze.options[keuze.selectedIndex].text;
 
   if (!coordinatorNummer) {
 
@@ -240,47 +210,35 @@ function verstuurLink() {
 
   }
 
-  const formulierLink = new URL(
+  const formulierLink = new URL("index.html", window.location.href);
 
-    "index.html",
+  formulierLink.searchParams.set("coordinator", coordinatorNummer);
 
-    window.location.href
+  formulierLink.searchParams.set("coordinatorNaam", coordinatorNaam);
 
-  );
+  const LRM = "\u200E";
 
-  formulierLink.searchParams.set(
+  const LRI = "\u2066";
 
-    "coordinator",
-
-    coordinatorNummer
-
-  );
-
-  formulierLink.searchParams.set(
-
-    "coordinatorNaam",
-
-    coordinatorNaam
-
-  );
+  const PDI = "\u2069";
 
   const bericht =
 
-    "VALWILD DRENTHE – LOCATIEMELDING\n\n" +
+    LRM + "VALWILD DRENTHE – LOCATIEMELDING\n\n" +
 
-    "Wilt u alstublieft via onderstaande link de locatie van de aanrijding doorgeven?\n\n" +
+    LRM + "Wilt u alstublieft via onderstaande link de locatie van de aanrijding doorgeven?\n\n" +
 
-    formulierLink.href +
+    LRM + LRI + formulierLink.href + PDI + "\n\n" +
 
-    "\n\nLET OP:\n" +
+    LRM + "LET OP:\n" +
 
-    "Werkt de GPS-knop niet wanneer u het formulier opent vanuit WhatsApp?\n\n" +
+    LRM + "Werkt de GPS-knop niet wanneer u het formulier opent vanuit WhatsApp?\n\n" +
 
-    "Kopieer dan de link en plak deze in Safari (iPhone) of Chrome (Android).\n\n" +
+    LRM + "Kopieer dan de link en plak deze in Safari (iPhone) of Chrome (Android).\n\n" +
 
-    "Zo kan uw locatie goed worden bepaald.\n\n" +
+    LRM + "Zo kan uw locatie goed worden bepaald.\n\n" +
 
-    "Alvast bedankt!";
+    LRM + "Alvast bedankt!";
 
   const whatsappLink =
 
@@ -297,4 +255,5 @@ function verstuurLink() {
 </body>
 
 </html>
+
 
