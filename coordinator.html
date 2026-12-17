@@ -148,6 +148,20 @@ Verstuur meldingsformulier via WhatsApp
 
 <script>
 
+// Laatst gekozen coördinator onthouden
+
+const keuze = document.getElementById("coordinator");
+
+keuze.value = localStorage.getItem("valwildCoordinator") || "";
+
+keuze.addEventListener("change", function() {
+
+  localStorage.setItem("valwildCoordinator", this.value);
+
+});
+
+// Telefoonnummer plakken
+
 async function plakNummer() {
 
   try {
@@ -172,9 +186,9 @@ async function plakNummer() {
 
 }
 
-function verstuurLink() {
+// WhatsApp-bericht versturen
 
-  const keuze = document.getElementById("coordinator");
+function verstuurLink() {
 
   const telefoon = document.getElementById("telefoon").value.trim();
 
@@ -216,29 +230,23 @@ function verstuurLink() {
 
   formulierLink.searchParams.set("coordinatorNaam", coordinatorNaam);
 
-  const LRM = "\u200E";
-
-  const LRI = "\u2066";
-
-  const PDI = "\u2069";
-
   const bericht =
 
-    LRM + "VALWILD DRENTHE – LOCATIEMELDING\n\n" +
+    "Melding Valwild Drenthe\n\n" +
 
-    LRM + "Wilt u alstublieft via onderstaande link de locatie van de aanrijding doorgeven?\n\n" +
+    "Wilt u alstublieft via onderstaande link de locatie van de aanrijding doorgeven?\n\n" +
 
-    LRM + LRI + formulierLink.href + PDI + "\n\n" +
+    formulierLink.href + "\n\n" +
 
-    LRM + "LET OP:\n" +
+    "LET OP:\n" +
 
-    LRM + "Werkt de GPS-knop niet wanneer u het formulier opent vanuit WhatsApp?\n\n" +
+    "Werkt de GPS-knop niet wanneer u het formulier opent vanuit WhatsApp?\n\n" +
 
-    LRM + "Kopieer dan de link en plak deze in Safari (iPhone) of Chrome (Android).\n\n" +
+    "Kopieer dan de link en plak deze in Safari (iPhone) of Chrome (Android).\n\n" +
 
-    LRM + "Zo kan uw locatie goed worden bepaald.\n\n" +
+    "Zo kan uw locatie goed worden bepaald.\n\n" +
 
-    LRM + "Alvast bedankt!";
+    "Alvast bedankt!";
 
   const whatsappLink =
 
