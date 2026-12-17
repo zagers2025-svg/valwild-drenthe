@@ -26,11 +26,7 @@ body {
 
 }
 
-h2 {
-
-  color: #285b35;
-
-}
+h2 { color: #285b35; }
 
 label {
 
@@ -74,12 +70,6 @@ button {
 
 }
 
-button:active {
-
-  background: #194d28;
-
-}
-
 .uitleg {
 
   color: #444;
@@ -110,29 +100,23 @@ Daarna kunt u het meldingsformulier via WhatsApp versturen.
 
 <select id="coordinator">
 
-  <option value="">Kies uw naam</option>
+<option value="">Kies uw naam</option>
 
-  <option value="31623332155">P. Sluis</option>
+<option value="31623332155">P. Sluis</option>
 
-  <option value="31651982181">N. Siegers</option>
+<option value="31651982181">N. Siegers</option>
 
-  <option value="31646434208">H. Jeuring</option>
+<option value="31646434208">H. Jeuring</option>
 
-  <option value="31653134266">J. Zagers</option>
+<option value="31653134266">J. Zagers</option>
 
 </select>
 
 <label for="telefoon">Mobiele nummer melder</label>
 
-<input
+<input id="telefoon" type="tel"
 
-  id="telefoon"
-
-  type="tel"
-
-  placeholder="Bijvoorbeeld 06 12345678"
-
->
+placeholder="Bijvoorbeeld 06 12345678">
 
 <button type="button" onclick="plakNummer()">
 
@@ -148,8 +132,6 @@ Verstuur meldingsformulier via WhatsApp
 
 <script>
 
-// Laatst gekozen coördinator onthouden
-
 const keuze = document.getElementById("coordinator");
 
 keuze.value = localStorage.getItem("valwildCoordinator") || "";
@@ -159,8 +141,6 @@ keuze.addEventListener("change", function() {
   localStorage.setItem("valwildCoordinator", this.value);
 
 });
-
-// Telefoonnummer plakken
 
 async function plakNummer() {
 
@@ -174,19 +154,17 @@ async function plakNummer() {
 
     } else {
 
-      alert("Het klembord is leeg. Houd het invoerveld ingedrukt en kies Plak.");
+      alert("Het klembord is leeg. Kies Plak in het invoerveld.");
 
     }
 
   } catch (fout) {
 
-    alert("Automatisch plakken lukt niet. Houd het telefoonnummer-veld ingedrukt en kies Plak.");
+    alert("Houd het telefoonnummer-veld ingedrukt en kies Plak.");
 
   }
 
 }
-
-// WhatsApp-bericht versturen
 
 function verstuurLink() {
 
@@ -263,5 +241,4 @@ function verstuurLink() {
 </body>
 
 </html>
-
 
