@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 
 <html lang="nl">
@@ -21,9 +20,7 @@
 
 <meta property="og:url" content="https://zagers2025-svg.github.io/valwild-drenthe/">
 
-<link rel="stylesheet"
-
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 
@@ -713,10 +710,6 @@ function melden() {
 
     "https://www.google.com/maps?q=" + lat + "," + lng;
 
-  const adres =
-
-    [straat, huisnummer, plaats].filter(Boolean).join(" ");
-
   const tekst =
 
     "\u200EVALWILD DRENTHE – NIEUWE MELDING AANRIJDING REE\n\n" +
@@ -739,9 +732,7 @@ function melden() {
 
     "\u200EOpmerking: " +
 
-    (opmerking || "Geen aanvullende opmerkingen.") +
-
-    "\n\nGraag deze melding in behandeling nemen en een vrijwilliger inschakelen.";
+    (opmerking || "Geen aanvullende opmerkingen.");
 
   const whatsappLink =
 
@@ -762,4 +753,5 @@ function melden() {
 </body>
 
 </html>
+
 
