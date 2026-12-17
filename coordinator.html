@@ -26,11 +26,17 @@ body {
 
 }
 
-h2 {
+.container {
 
-  color: #285b35;
+  background: white;
+
+  padding: 20px;
+
+  border-radius: 12px;
 
 }
+
+h2 { color: #285b35; }
 
 label {
 
@@ -48,17 +54,15 @@ select, input, button {
 
   box-sizing: border-box;
 
-  padding: 13px;
+  padding: 14px;
 
-  margin-top: 7px;
+  margin-top: 8px;
 
   font-size: 16px;
 
 }
 
 button {
-
-  margin-top: 25px;
 
   background: #28743b;
 
@@ -70,6 +74,28 @@ button {
 
   font-weight: bold;
 
+  cursor: pointer;
+
+}
+
+.plak {
+
+  background: #536b83;
+
+}
+
+.uitleg {
+
+  background: #f3f6f2;
+
+  padding: 12px;
+
+  border-radius: 8px;
+
+  line-height: 1.5;
+
+  margin-top: 20px;
+
 }
 
 </style>
@@ -77,6 +103,8 @@ button {
 </head>
 
 <body>
+
+<div class="container">
 
 <h2>Valwild Drenthe</h2>
 
@@ -110,25 +138,79 @@ button {
 
 >
 
-<button onclick="verstuurLink()">
+<button type="button" class="plak" onclick="plakNummer()">
 
-  Verstuur meldingsformulier via WhatsApp
+  PLAK GEKOPIEERD TELEFOONNUMMER
 
 </button>
 
+<div class="uitleg">
+
+<strong>Werkwijze</strong>
+
+<p>
+
+Kies uw naam, vul het telefoonnummer van de melder in
+
+en verstuur het formulier via WhatsApp.
+
+</p>
+
+</div>
+
+<button type="button" onclick="verstuurLink()">
+
+  VERSTUUR MELDINGSFORMULIER VIA WHATSAPP
+
+</button>
+
+</div>
+
 <script>
 
+// Laatst gekozen coördinator onthouden
+
+const keuze = document.getElementById("coordinator");
+
+keuze.value = localStorage.getItem("valwildCoordinator") || "";
+
+keuze.addEventListener("change", function() {
+
+  localStorage.setItem("valwildCoordinator", this.value);
+
+});
+
+// Gekopieerd telefoonnummer plakken
+
+async function plakNummer() {
+
+  try {
+
+    const tekst = await navigator.clipboard.readText();
+
+    document.getElementById("telefoon").value = tekst;
+
+  } catch (fout) {
+
+    alert("Plakken is niet gelukt. Houd het invoerveld ingedrukt en kies Plak.");
+
+  }
+
+}
+
+// Meldingsformulier versturen
+
 function verstuurLink() {
-
-  const keuze = document.getElementById("coordinator");
-
-  const telefoon = document.getElementById("telefoon").value.trim();
 
   const coordinatorNummer = keuze.value;
 
   const coordinatorNaam =
 
     keuze.options[keuze.selectedIndex].text;
+
+  const telefoon =
+
+    document.getElementById("telefoon").value.trim();
 
   if (!coordinatorNummer) {
 
@@ -184,9 +266,21 @@ function verstuurLink() {
 
   const bericht =
 
-    "Valwild Drenthe: vul alstublieft het meldingsformulier in via deze link:\n\n" +
+    "VALWILD DRENTHE – LOCATIEMELDING\n\n" +
 
-    formulierLink.href;
+    "Wilt u alstublieft via onderstaande link de locatie van de aanrijding doorgeven?\n\n" +
+
+    formulierLink.href +
+
+    "\n\nLET OP:\n" +
+
+    "Werkt de GPS-knop niet wanneer u het formulier opent vanuit WhatsApp?\n\n" +
+
+    "Kopieer dan de link en plak deze in Safari (iPhone) of Chrome (Android).\n\n" +
+
+    "Zo kan uw locatie goed worden bepaald.\n\n" +
+
+    "Alvast bedankt!";
 
   const whatsappLink =
 
