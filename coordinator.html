@@ -92,7 +92,7 @@ button {
 
 Kies uw naam en vul het mobiele nummer van de melder in.
 
-Daarna kunt u het meldingsformulier via WhatsApp versturen.
+Daarna opent WhatsApp met het verzoek om het meldingsformulier te versturen.
 
 </p>
 
@@ -114,9 +114,15 @@ Daarna kunt u het meldingsformulier via WhatsApp versturen.
 
 <label for="telefoon">Mobiele nummer melder</label>
 
-<input id="telefoon" type="tel"
+<input
 
-placeholder="Bijvoorbeeld 06 12345678">
+id="telefoon"
+
+type="tel"
+
+placeholder="Bijvoorbeeld 06 12345678"
+
+>
 
 <button type="button" onclick="plakNummer()">
 
@@ -134,11 +140,25 @@ Verstuur meldingsformulier via WhatsApp
 
 const keuze = document.getElementById("coordinator");
 
-keuze.value = localStorage.getItem("valwildCoordinator") || "";
+const telefoonVeld = document.getElementById("telefoon");
+
+keuze.value =
+
+localStorage.getItem("valwildCoordinator") || "";
+
+telefoonVeld.value =
+
+sessionStorage.getItem("valwildTelefoon") || "";
 
 keuze.addEventListener("change", function() {
 
   localStorage.setItem("valwildCoordinator", this.value);
+
+});
+
+telefoonVeld.addEventListener("input", function() {
+
+  sessionStorage.setItem("valwildTelefoon", this.value);
 
 });
 
@@ -150,7 +170,9 @@ async function plakNummer() {
 
     if (tekst.trim()) {
 
-      document.getElementById("telefoon").value = tekst.trim();
+      telefoonVeld.value = tekst.trim();
+
+      sessionStorage.setItem("valwildTelefoon", tekst.trim());
 
     } else {
 
@@ -168,7 +190,7 @@ async function plakNummer() {
 
 function verstuurLink() {
 
-  const telefoon = document.getElementById("telefoon").value.trim();
+  const telefoon = telefoonVeld.value.trim();
 
   const coordinatorNummer = keuze.value;
 
@@ -200,9 +222,21 @@ function verstuurLink() {
 
   }
 
-  const formulierLink = new URL("index.html", window.location.href);
+  const formulierLink = new URL(
 
-  formulierLink.searchParams.set("coordinator", coordinatorNummer);
+    "index.html",
+
+    window.location.href
+
+  );
+
+  formulierLink.searchParams.set(
+
+    "coordinator",
+
+    coordinatorNummer
+
+  );
 
   const bericht =
 
@@ -222,7 +256,7 @@ function verstuurLink() {
 
     "?text=" + encodeURIComponent(bericht);
 
-  window.location.href = whatsappLink;
+  window.open(whatsappLink, "_blank");
 
 }
 
