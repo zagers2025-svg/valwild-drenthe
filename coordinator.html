@@ -216,9 +216,9 @@ function verstuurLink() {
 
   const whatsappLink =
 
-    "https://wa.me/" + melderNummer +
+    "whatsapp://send?phone=" + melderNummer +
 
-    "?text=" + encodeURIComponent(bericht);
+    "&text=" + encodeURIComponent(bericht);
 
   window.location.href = whatsappLink;
 
@@ -229,3 +229,4 @@ function verstuurLink() {
 </body>
 
 </html>
+
