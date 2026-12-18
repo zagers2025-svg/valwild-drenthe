@@ -172,8 +172,6 @@ function verstuurLink() {
 
   const coordinatorNummer = keuze.value;
 
-  const coordinatorNaam = keuze.options[keuze.selectedIndex].text;
-
   if (!coordinatorNummer) {
 
     alert("Kies eerst uw naam als coördinator.");
@@ -206,11 +204,11 @@ function verstuurLink() {
 
   formulierLink.searchParams.set("coordinator", coordinatorNummer);
 
-  formulierLink.searchParams.set("coordinatorNaam", coordinatorNaam);
-
   const bericht =
 
-    "Wilt u via onderstaande link de locatie van de aanrijding doorgeven?\n\n" +
+    "Melding Valwild Drenthe\n\n" +
+
+    "Wilt u alstublieft de locatie van de aanrijding doorgeven via onderstaande link?\n\n" +
 
     formulierLink.href + "\n\n" +
 
