@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Valwild Drenthe - Coördinator</title>
+<title>Valwild Drenthe</title>
 
 <style>
 
@@ -26,7 +26,13 @@ body {
 
 }
 
-h2 { color: #285b35; }
+h2 {
+
+  color: #285b35;
+
+  text-align: center;
+
+}
 
 label {
 
@@ -44,17 +50,27 @@ select, input, button {
 
   box-sizing: border-box;
 
-  padding: 13px;
+  padding: 14px;
 
-  margin-top: 7px;
+  margin-top: 8px;
 
-  font-size: 16px;
+  font-size: 17px;
+
+  border-radius: 6px;
+
+}
+
+select, input {
+
+  border: 1px solid #bbb;
+
+  background: white;
 
 }
 
 button {
 
-  margin-top: 18px;
+  margin-top: 25px;
 
   background: #28743b;
 
@@ -62,19 +78,9 @@ button {
 
   border: none;
 
-  border-radius: 6px;
-
   font-weight: bold;
 
   cursor: pointer;
-
-}
-
-.uitleg {
-
-  color: #444;
-
-  line-height: 1.5;
 
 }
 
@@ -85,16 +91,6 @@ button {
 <body>
 
 <h2>Valwild Drenthe</h2>
-
-<h3>Meldingsformulier versturen</h3>
-
-<p class="uitleg">
-
-Kies uw naam en vul het mobiele nummer van de melder in.
-
-Daarna opent WhatsApp met het verzoek om het meldingsformulier te versturen.
-
-</p>
 
 <label for="coordinator">Naam coördinator</label>
 
@@ -120,19 +116,13 @@ id="telefoon"
 
 type="tel"
 
-placeholder="Bijvoorbeeld 06 12345678"
+placeholder="06 12345678"
 
 >
 
-<button type="button" onclick="plakNummer()">
-
-Plak gekopieerd telefoonnummer
-
-</button>
-
 <button type="button" onclick="verstuurLink()">
 
-Verstuur meldingsformulier via WhatsApp
+Verstuur verzoek aan melder
 
 </button>
 
@@ -162,32 +152,6 @@ telefoonVeld.addEventListener("input", function() {
 
 });
 
-async function plakNummer() {
-
-  try {
-
-    const tekst = await navigator.clipboard.readText();
-
-    if (tekst.trim()) {
-
-      telefoonVeld.value = tekst.trim();
-
-      sessionStorage.setItem("valwildTelefoon", tekst.trim());
-
-    } else {
-
-      alert("Het klembord is leeg. Kies Plak in het invoerveld.");
-
-    }
-
-  } catch (fout) {
-
-    alert("Houd het telefoonnummer-veld ingedrukt en kies Plak.");
-
-  }
-
-}
-
 function verstuurLink() {
 
   const telefoon = telefoonVeld.value.trim();
@@ -196,7 +160,7 @@ function verstuurLink() {
 
   if (!coordinatorNummer) {
 
-    alert("Kies eerst uw naam als coördinator.");
+    alert("Kies eerst uw naam.");
 
     return;
 
@@ -256,7 +220,7 @@ function verstuurLink() {
 
     "?text=" + encodeURIComponent(bericht);
 
-  window.open(whatsappLink, "_blank");
+  window.location.href = whatsappLink;
 
 }
 
@@ -265,4 +229,3 @@ function verstuurLink() {
 </body>
 
 </html>
-
