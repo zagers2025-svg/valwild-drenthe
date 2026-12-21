@@ -1,204 +1,273 @@
 <!DOCTYPE html>
-
 <html lang="nl">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Valwild Drenthe - Vrijwilliger</title>
 
-<link rel="stylesheet"
-
-href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-
 body {
-
   font-family: Arial, sans-serif;
-
-  padding: 20px;
-
-  background: #f3f5f3;
-
+  max-width: 700px;
+  margin: 20px auto;
+  padding: 15px;
+  background: #f3f5f2;
+  color: #26352a;
 }
-
-h2 {
-
-  color: #245c32;
-
+h1, h2 {
+  color: #285b35;
+  text-align: center;
 }
-
-input, button {
-
-  width: 100%;
-
-  padding: 12px;
-
-  margin: 8px 0;
-
-  box-sizing: border-box;
-
-  font-size: 16px;
-
+.card {
+  background: white;
+  padding: 18px;
+  border-radius: 9px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 7px #00000012;
 }
-
-button {
-
-  background: #267c38;
-
-  color: white;
-
-  border: none;
-
-  border-radius: 6px;
-
-}
-
-#kaart {
-
-  height: 400px;
-
+label {
+  display: block;
   margin-top: 15px;
-
+  font-weight: bold;
 }
-
+input, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin-top: 8px;
+  font-size: 16px;
+  border-radius: 6px;
+}
+input {
+  border: 1px solid #bbb;
+}
+button {
+  background: #28743b;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.secondary {
+  background: #53665a;
+}
+#kaart {
+  height: 350px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+.small {
+  font-size: 14px;
+  color: #666;
+}
+#status {
+  padding: 12px;
+  background: #edf4ed;
+  border-radius: 6px;
+  margin-top: 12px;
+  white-space: pre-wrap;
+}
 </style>
-
 </head>
 
 <body>
 
-<h2>Valwild Drenthe - Vrijwilliger</h2>
+<h1>Valwild Drenthe</h1>
 
-<label>Naam vrijwilliger</label>
+<div class="card">
+  <h2>Registratie vrijwilliger</h2>
 
-<input id="naam" placeholder="Uw naam">
+  <p>
+    Registreer uw gegevens en uw vaste standplaats.
+    Uw locatie wordt niet live gevolgd.
+  </p>
 
-<label>Telefoonnummer</label>
+  <label for="naam">Naam</label>
+  <input id="naam" type="text" placeholder="Uw volledige naam" required>
 
-<input id="telefoon" type="tel"
+  <label for="woonplaats">Woonplaats</label>
+  <input id="woonplaats" type="text" placeholder="Bijvoorbeeld Assen" required>
 
-placeholder="Uw telefoonnummer">
+  <label for="telefoon">Mobiel telefoonnummer</label>
+  <input id="telefoon" type="tel" placeholder="06 12345678" required>
 
-<button onclick="haalLocatieOp()">
+  <button type="button" id="gpsKnop">
+    Bepaal mijn vaste standplaats met GPS
+  </button>
 
-Mijn GPS-locatie ophalen
+  <p class="small">
+    Controleer de groene marker. U kunt deze verslepen
+    of op de kaart klikken om uw standplaats aan te passen.
+  </p>
 
-</button>
+  <div id="kaart"></div>
 
-<p id="status">Locatie nog niet opgehaald.</p>
+  <button type="button" id="opslaanKnop">
+    Registreer mij als vrijwilliger
+  </button>
 
-<div id="kaart"></div>
+  <div id="status">
+    Vul uw gegevens in en bepaal uw vaste standplaats.
+  </div>
+</div>
 
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-  
 const SUPABASE_URL = "https://mrfevkkyxnmahsvcjuyp.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_Ho7tHTzPqsAslnExAjyqSg_thY85HPo";
-const supabase = window.supabase.createClient(
 
+const db = window.supabase.createClient(
   SUPABASE_URL,
-
   SUPABASE_KEY
-
 );
 
-  async function laadVrijwilligers() {
+let latitude = null;
+let longitude = null;
+let marker = null;
+let opgeslagen = false;
 
-  const { data, error } = await supabase
+const statusVeld = document.getElementById("status");
 
-    .from('vrijwilligers')
+const kaart = L.map("kaart").setView([52.85, 6.55], 9);
 
-    .select('*');
-
-  if (error) {
-
-    console.error('Fout bij ophalen:', error);
-
-    return;
-
-  }
-
-  console.log('Vrijwilligers:', data);
-
-}
-
-  laadVrijwilligers();
-  
-const kaart = L.map('kaart').setView([52.7, 6.5], 10);
-
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-
-  attribution: '&copy; OpenStreetMap'
-
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "&copy; OpenStreetMap"
 }).addTo(kaart);
 
-let cirkel;
-
-let marker;
-
-function haalLocatieOp() {
-
-  if (!navigator.geolocation) {
-
-    alert("GPS wordt niet ondersteund.");
-
-    return;
-
-  }
-
-  navigator.geolocation.getCurrentPosition(function(pos) {
-
-    const lat = pos.coords.latitude;
-
-    const lng = pos.coords.longitude;
-
-    if (marker) kaart.removeLayer(marker);
-
-    if (cirkel) kaart.removeLayer(cirkel);
-
-    marker = L.marker([lat, lng]).addTo(kaart);
-
-    marker.bindPopup("Testvrijwilliger").openPopup();
-
-    cirkel = L.circle([lat, lng], {
-
-      radius: 10000,
-
-      color: "green",
-
-      fillColor: "green",
-
-      fillOpacity: 0.15
-
-    }).addTo(kaart);
-
-    kaart.setView([lat, lng], 11);
-
-    document.getElementById("status").innerText =
-
-      "GPS-locatie succesvol opgehaald.";
-
-  }, function() {
-
-    alert("GPS-locatie kon niet worden opgehaald.");
-
-  });
-
+function toonStatus(tekst, fout = false) {
+  statusVeld.textContent = tekst;
+  statusVeld.style.background = fout ? "#fff0f0" : "#edf4ed";
 }
 
+function zetLocatie(lat, lng) {
+  latitude = lat;
+  longitude = lng;
+
+  if (marker) {
+    marker.setLatLng([lat, lng]);
+  } else {
+    marker = L.marker([lat, lng], {
+      draggable: true
+    }).addTo(kaart);
+
+    marker.on("dragend", function() {
+      const positie = marker.getLatLng();
+      latitude = positie.lat;
+      longitude = positie.lng;
+      toonStatus("Vaste standplaats aangepast. Controleer de locatie.");
+    });
+  }
+
+  kaart.setView([lat, lng], 14);
+  toonStatus("Vaste standplaats ingesteld. Controleer de groene marker.");
+}
+
+document.getElementById("gpsKnop").addEventListener("click", function() {
+  if (!navigator.geolocation) {
+    toonStatus("GPS wordt niet ondersteund door deze browser.", true);
+    return;
+  }
+
+  toonStatus("GPS-locatie wordt opgehaald...");
+
+  navigator.geolocation.getCurrentPosition(
+    positie => {
+      zetLocatie(
+        positie.coords.latitude,
+        positie.coords.longitude
+      );
+    },
+    fout => {
+      toonStatus(
+        "GPS kon niet worden bepaald. Controleer uw locatie-instellingen.",
+        true
+      );
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000
+    }
+  );
+});
+
+kaart.on("click", function(e) {
+  zetLocatie(e.latlng.lat, e.latlng.lng);
+});
+
+function normaliseerTelefoon(nummer) {
+  let n = nummer.replace(/\D/g, "");
+
+  if (n.startsWith("0031")) n = n.substring(2);
+  if (n.startsWith("06")) n = "31" + n.substring(1);
+
+  return n;
+}
+
+async function registreer() {
+  const naam = document.getElementById("naam").value.trim();
+  const woonplaats = document.getElementById("woonplaats").value.trim();
+  const telefoonInvoer = document.getElementById("telefoon").value.trim();
+
+  if (!naam || !woonplaats || !telefoonInvoer) {
+    toonStatus("Vul alle drie de gegevens in.", true);
+    return;
+  }
+
+  const telefoon = normaliseerTelefoon(telefoonInvoer);
+
+  if (!/^316[0-9]{8}$/.test(telefoon)) {
+    toonStatus("Vul een geldig Nederlands mobiel nummer in.", true);
+    return;
+  }
+
+  if (latitude === null || longitude === null) {
+    toonStatus("Bepaal eerst uw vaste standplaats met GPS of via de kaart.", true);
+    return;
+  }
+
+  const knop = document.getElementById("opslaanKnop");
+  knop.disabled = true;
+  knop.textContent = "Registratie wordt opgeslagen...";
+
+  const { error } = await db
+    .from("vrijwilligers")
+    .insert([{
+      naam: naam,
+      woonplaats: woonplaats,
+      telefoon: telefoon,
+      latitude: latitude,
+      longitude: longitude
+    }]);
+
+  if (error) {
+    toonStatus(
+      "Registratie is niet gelukt: " + error.message,
+      true
+    );
+    knop.disabled = false;
+    knop.textContent = "Registreer mij als vrijwilliger";
+    return;
+  }
+
+  opgeslagen = true;
+  toonStatus(
+    "Uw registratie is succesvol opgeslagen. Bedankt voor uw inzet!"
+  );
+
+  document.getElementById("naam").disabled = true;
+  document.getElementById("woonplaats").disabled = true;
+  document.getElementById("telefoon").disabled = true;
+  document.getElementById("gpsKnop").disabled = true;
+  knop.textContent = "Registratie voltooid";
+}
+
+document.getElementById("opslaanKnop")
+  .addEventListener("click", registreer);
 </script>
 
 </body>
-
 </html>
-
-
