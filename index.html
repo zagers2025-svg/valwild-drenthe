@@ -26,10 +26,7 @@
       box-shadow: 0 2px 10px #0002;
     }
 
-    h1 {
-      color: #245c35;
-      margin-top: 0;
-    }
+    h1 { color: #245c35; margin-top: 0; }
 
     label {
       display: block;
@@ -46,13 +43,8 @@
       border-radius: 7px;
     }
 
-    input, textarea {
-      border: 1px solid #bbb;
-    }
-
-    textarea {
-      min-height: 85px;
-    }
+    input, textarea { border: 1px solid #bbb; }
+    textarea { min-height: 85px; }
 
     button {
       border: 0;
@@ -63,14 +55,8 @@
       margin-top: 10px;
     }
 
-    button.secondary {
-      background: #315d82;
-    }
-
-    button:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
+    button.secondary { background: #315d82; }
+    button:disabled { opacity: .6; cursor: wait; }
 
     #map {
       height: 350px;
@@ -89,6 +75,7 @@
       margin-top: 15px;
       font-weight: bold;
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     .location-result {
@@ -160,7 +147,10 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-// Coördinatoren
+// Links
+const COORDINATOR_LINK =
+  "https://zagers2025-svg.github.io/valwild-drenthe/coordinator.html";
+
 const coordinators = {
   "31623332155": "P. Sluis",
   "31651982181": "N. Siegers",
@@ -168,7 +158,7 @@ const coordinators = {
   "31653134266": "J. Zagers"
 };
 
-// Gegevens uit de uitnodigingslink ophalen
+// Uitnodigingsgegevens ophalen
 const params = new URLSearchParams(window.location.search);
 
 let coordinatorPhone = params.get("coordinator") || "31653134266";
@@ -179,8 +169,9 @@ if (!coordinators[coordinatorPhone]) {
 
 const coordinatorName = coordinators[coordinatorPhone];
 
-// Telefoonnummer van de melder komt uit de uitnodigingslink
-const melderTelefoon = String(params.get("melder") || "").replace(/\D/g, "");
+const melderTelefoon = String(
+  params.get("melder") || ""
+).replace(/\D/g, "");
 
 function geldigMelderNummer(nummer) {
   return /^316[0-9]{8}$/.test(nummer);
@@ -193,15 +184,17 @@ let longitude = null;
 let gekozenAdres = "";
 
 const statusElement = document.getElementById("status");
+const verstuurButton = document.getElementById("verstuurButton");
 
 if (!uitnodigingGeldig) {
   statusElement.textContent =
     "Deze meldlink is niet geldig of bevat geen telefoonnummer. " +
     "Neem contact op met de coördinator voor een nieuwe uitnodiging.";
 
-  document.getElementById("verstuurButton").disabled = true;
+  verstuurButton.disabled = true;
 }
 
+// Kaart
 const map = L.map("map").setView([52.85, 6.55], 9);
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -222,17 +215,8 @@ function toonLocatie(lat, lon, omschrijving) {
 
   document.getElementById("locatieResultaat").textContent =
     "Gekozen locatie: " + gekozenAdres +
-    " ( " + lat.toFixed(6) + ", " + lon.toFixed(6) + " )";
+    " (" + lat.toFixed(6) + ", " + lon.toFixed(6) + ")";
 }
-
-marker.on("dragend", async function () {
-  const positie = marker.getLatLng();
-  await reverseGeocode(positie.lat, positie.lng);
-});
-
-map.on("click", async function (event) {
-  await reverseGeocode(event.latlng.lat, event.latlng.lng);
-});
 
 async function reverseGeocode(lat, lon) {
   toonLocatie(lat, lon, "Locatie op kaart gekozen");
@@ -253,16 +237,26 @@ async function reverseGeocode(lat, lon) {
   }
 }
 
-// GPS gebruiken
-document.getElementById("gpsButton").addEventListener("click", function () {
-  const status = document.getElementById("status");
+// Marker verslepen
+marker.on("dragend", async function () {
+  const positie = marker.getLatLng();
+  await reverseGeocode(positie.lat, positie.lng);
+});
 
+// Op kaart klikken
+map.on("click", async function (event) {
+  await reverseGeocode(event.latlng.lat, event.latlng.lng);
+});
+
+// GPS
+document.getElementById("gpsButton").addEventListener("click", function () {
   if (!navigator.geolocation) {
-    status.textContent = "GPS wordt niet ondersteund door deze browser.";
+    statusElement.textContent =
+      "GPS wordt niet ondersteund door deze browser.";
     return;
   }
 
-  status.textContent = "Uw locatie wordt opgehaald...";
+  statusElement.textContent = "Uw locatie wordt opgehaald...";
 
   navigator.geolocation.getCurrentPosition(
     async function (position) {
@@ -270,10 +264,12 @@ document.getElementById("gpsButton").addEventListener("click", function () {
         position.coords.latitude,
         position.coords.longitude
       );
-      status.textContent = "GPS-locatie is bepaald. Controleer de kaart.";
+
+      statusElement.textContent =
+        "GPS-locatie is bepaald. Controleer de kaart.";
     },
     function () {
-      status.textContent =
+      statusElement.textContent =
         "Locatie kon niet worden opgehaald. Voer de locatie handmatig in.";
     },
     {
@@ -283,7 +279,7 @@ document.getElementById("gpsButton").addEventListener("click", function () {
   );
 });
 
-// Handmatig adres zoeken
+// Adres zoeken
 document.getElementById("zoekButton").addEventListener("click", zoekAdres);
 
 document.getElementById("adres").addEventListener("keydown", function(event) {
@@ -295,16 +291,16 @@ document.getElementById("adres").addEventListener("keydown", function(event) {
 
 async function zoekAdres() {
   const invoer = document.getElementById("adres").value.trim();
-  const status = document.getElementById("status");
   const button = document.getElementById("zoekButton");
 
   if (!invoer) {
-    status.textContent = "Vul eerst een adres, straat of plaats in.";
+    statusElement.textContent =
+      "Vul eerst een adres, straat of plaats in.";
     return;
   }
 
   button.disabled = true;
-  status.textContent = "Locatie wordt gezocht...";
+  statusElement.textContent = "Locatie wordt gezocht...";
 
   try {
     const url =
@@ -312,9 +308,7 @@ async function zoekAdres() {
       encodeURIComponent(invoer + ", Drenthe, Nederland");
 
     const response = await fetch(url, {
-      headers: {
-        "Accept-Language": "nl"
-      }
+      headers: { "Accept-Language": "nl" }
     });
 
     if (!response.ok) {
@@ -324,7 +318,7 @@ async function zoekAdres() {
     const resultaten = await response.json();
 
     if (!resultaten.length) {
-      status.textContent =
+      statusElement.textContent =
         "Geen locatie gevonden. Probeer een andere straatnaam of plaats.";
       return;
     }
@@ -338,24 +332,22 @@ async function zoekAdres() {
     }
 
     toonLocatie(lat, lon, resultaat.display_name);
-    status.textContent = "Locatie gevonden. Controleer de marker op de kaart.";
+    statusElement.textContent =
+      "Locatie gevonden. Controleer de marker op de kaart.";
 
   } catch (error) {
-    status.textContent = "Zoeken mislukt: " + error.message;
+    statusElement.textContent = "Zoeken mislukt: " + error.message;
   } finally {
     button.disabled = false;
   }
 }
 
 // Melding versturen
-document.getElementById("verstuurButton").addEventListener("click", verstuurMelding);
+verstuurButton.addEventListener("click", verstuurMelding);
 
 async function verstuurMelding() {
-  const button = document.getElementById("verstuurButton");
-  const status = document.getElementById("status");
-
   if (!uitnodigingGeldig) {
-    status.textContent =
+    statusElement.textContent =
       "Geen geldig telefoonnummer in de uitnodigingslink. " +
       "Vraag de coördinator om een nieuwe link.";
     return;
@@ -365,18 +357,18 @@ async function verstuurMelding() {
   const opmerking = document.getElementById("opmerking").value.trim();
 
   if (!melder) {
-    status.textContent = "Vul uw naam in.";
+    statusElement.textContent = "Vul uw naam in.";
     return;
   }
 
   if (latitude === null || longitude === null) {
-    status.textContent =
+    statusElement.textContent =
       "Bepaal eerst de locatie met GPS of voer zelf een locatie in.";
     return;
   }
 
-  button.disabled = true;
-  status.textContent = "Melding wordt opgeslagen...";
+  verstuurButton.disabled = true;
+  statusElement.textContent = "Melding wordt opgeslagen...";
 
   const mapsLink =
     "https://www.google.com/maps?q=" + latitude + "," + longitude;
@@ -397,11 +389,10 @@ async function verstuurMelding() {
       .from("meldingen")
       .insert([melding]);
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     opgeslagen = true;
+
   } catch (error) {
     console.error("Opslaan mislukt:", error);
 
@@ -411,8 +402,8 @@ async function verstuurMelding() {
     );
 
     if (!doorgaan) {
-      status.textContent = "Melding niet verstuurd.";
-      button.disabled = false;
+      statusElement.textContent = "Melding niet verstuurd.";
+      verstuurButton.disabled = false;
       return;
     }
   }
@@ -426,16 +417,19 @@ async function verstuurMelding() {
     longitude.toFixed(6) + "\n" +
     "Google Maps: " + mapsLink + "\n" +
     "Datum en tijd: " + new Date().toLocaleString("nl-NL") + "\n" +
-    "Opmerking: " + (opmerking || "Geen aanvullende informatie") + "\n\n" +
+    "Opmerking: " + (opmerking || "Geen aanvullende informatie") +
+    "\n\n" +
+    "COÖRDINATORSCHERM OPENEN:\n" +
+    COORDINATOR_LINK + "\n\n" +
     "Doorgestuurd aan: " + coordinatorName;
 
   const whatsappUrl =
     "https://wa.me/" + coordinatorPhone +
     "?text=" + encodeURIComponent(bericht);
 
-  status.textContent = opgeslagen
-    ? "Melding opgeslagen. WhatsApp wordt geopend..."
-    : "WhatsApp wordt geopend. Let op: de database-opslag is niet gelukt.";
+  statusElement.textContent = opgeslagen
+    ? "Melding opgeslagen. WhatsApp wordt geopend. Verstuur het bericht daar."
+    : "Let op: database-opslag is niet gelukt. WhatsApp wordt geopend.";
 
   window.location.href = whatsappUrl;
 }
