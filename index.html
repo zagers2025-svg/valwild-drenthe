@@ -674,9 +674,9 @@ function melden() {
 
   const parameters = new URLSearchParams(window.location.search);
 
-  const coordinatorNummer = parameters.get("coordinator");
+ const coordinatorNummer = parameters.get("coordinator") || "31653134266";
 
-  const coordinatorNaam = coordinatoren[coordinatorNummer];
+const coordinatorNaam = coordinatoren[coordinatorNummer] || "H. Zagers";
 
   if (!coordinatorNaam) {
 
