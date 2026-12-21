@@ -1,3 +1,32 @@
+
+Vervolg op je eerdere chat
+kun je de codes niet zoals anders 1 voor 1 sturen ik knip en plak ze dan
+Ja, natuurlijk! Dat is waarschijnlijk zelfs makkelijker. We doen het één bestand tegelijk. Jij hoeft alleen de code te kopiëren en in GitHub te plakken.
+
+We beginnen met bestand 1: coordinator.html.
+
+Mijn voorstel:
+
+Jij opent in GitHub het bestand coordinator.html.
+
+Je klikt op het potloodje (Bewerken).
+
+Je selecteert alle oude code en verwijdert die.
+
+Je plakt de nieuwe code die ik je stuur.
+
+Je slaat op met Commit changes.
+
+Daarna doen we hetzelfde voor index.html en vrijwilliger.html.
+
+Eén belangrijk punt: ik wil je geen onvolledige code sturen. Ik kan de eerder gemaakte bestanden hier niet betrouwbaar opnieuw uitlezen. Upload daarom het ZIP-bestand hier in de chat, of upload alleen coordinator.html uit de uitgepakte map. Dan kan ik de volledige code hier netjes één voor één aan je geven.
+
+We beginnen dus met de coördinatorenpagina.
+
+
+
+
+Advertentie
 <!DOCTYPE html>
 
 <html lang="nl">
@@ -229,4 +258,576 @@ function verstuurLink() {
 </body>
 
 </html>
+Perfect, dit is inderdaad de oude code van coordinator.html. Ik heb hem ontvangen.
+
+Ik zie nu waarom je alleen een keuzelijst met namen en een telefoonnummer ziet: deze versie bevat nog geen inlogscherm, geen overzichtskaart en geen vrijwilligersoverzicht.
+
+We gaan dit bestand vervangen door de nieuwe coördinatorenpagina.
+
+Zo doen we het:
+
+Open in GitHub coordinator.html.
+
+Klik op het potloodje.
+
+Verwijder de oude code nog niet voordat ik je de volledige nieuwe code heb gestuurd.
+
+Ik stuur je de nieuwe bestanden één voor één, zodat je ze kunt kopiëren en plakken.
+
+We beginnen met coordinator.html. Daarna doen we index.html en vrijwilliger.html.
+
+Nog even belangrijk: het bestaande Supabase-account blijft gewoon hetzelfde. Je hoeft geen nieuw account aan te maken en je wachtwoord hoef je niet met mij te delen.
+
+Dit vind je misschien ook interessant.
+
+
+
+Advertentie
+dit is makkelijker
+Mooi! 😊 Dan houden we deze werkwijze aan.
+
+We doen het rustig, één bestand tegelijk:
+
+coordinator.html
+
+index.html
+
+vrijwilliger.html
+
+Ik stuur steeds de volledige code. Jij kopieert en plakt die in GitHub.
+
+We beginnen met de nieuwe coordinator.html.
+
+
+
+
+Advertentie
+prima kom maar op
+Daar gaan we! 😊 Dit is de nieuwe, complete code voor coordinator.html.
+
+Deze versie bevat:
+
+Een beveiligd inlogscherm voor het bestaande Supabase-account.
+
+Een kaart met de binnengekomen meldingen.
+
+Een kaart met de geregistreerde vrijwilligers en hun vaste standplaatsen.
+
+Een overzicht van vrijwilligers met naam, woonplaats en telefoonnummer.
+
+Een WhatsApp-knop om een melding met locatie door te sturen naar een vrijwilliger.
+
+Zoek in GitHub coordinator.html, klik op het potloodje en vervang de volledige oude code door onderstaande code.
+
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valwild Drenthe - Coördinator</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 15px;
+  background: #f3f5f2;
+  color: #26352a;
+}
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+h1, h2 {
+  color: #285b35;
+}
+h1 { text-align: center; }
+.card {
+  background: white;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 9px;
+  box-shadow: 0 2px 7px #00000012;
+}
+input, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  font-size: 16px;
+  border-radius: 6px;
+}
+input {
+  border: 1px solid #bbb;
+}
+button {
+  background: #28743b;
+  color: white;
+  border: 0;
+  cursor: pointer;
+  font-weight: bold;
+}
+button.secondary {
+  background: #53665a;
+}
+button.whatsapp {
+  background: #168b48;
+}
+#kaart {
+  height: 480px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+.item {
+  border-bottom: 1px solid #ddd;
+  padding: 12px 0;
+}
+.item:last-child {
+  border-bottom: 0;
+}
+.small {
+  color: #666;
+  font-size: 14px;
+}
+.hidden {
+  display: none;
+}
+.status {
+  padding: 10px;
+  background: #edf4ed;
+  border-radius: 6px;
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+.error {
+  color: #a00000;
+  background: #fff0f0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Valwild Drenthe</h1>
+<p style="text-align:center">Coördinatorenportaal</p>
+
+<section id="loginScherm" class="card">
+  <h2>Coördinator inloggen</h2>
+  <p>Log in met het bestaande gezamenlijke coördinatoraccount.</p>
+
+  <label for="email">E-mailadres</label>
+  <input id="email" type="email"
+         value="zagers2025@gmail.com"
+         autocomplete="username">
+
+  <label for="wachtwoord">Wachtwoord</label>
+  <input id="wachtwoord" type="password"
+         placeholder="Vul uw wachtwoord in"
+         autocomplete="current-password">
+
+  <button id="loginKnop" type="button">Inloggen</button>
+  <div id="loginMelding" class="status"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <strong>Ingelogd als coördinator</strong>
+        <div class="small" id="ingelogdEmail"></div>
+      </div>
+      <div>
+        <button id="vernieuwKnop" type="button">Gegevens vernieuwen</button>
+        <button id="uitloggenKnop" class="secondary" type="button">Uitloggen</button>
+      </div>
+    </div>
+    <div id="dashboardMelding" class="status">
+      Gegevens worden geladen...
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Kaart Drenthe</h2>
+    <p class="small">
+      Rode markeringen zijn meldingen. Groene markeringen zijn
+      vaste standplaatsen van vrijwilligers.
+    </p>
+    <div id="kaart"></div>
+  </div>
+
+  <div class="card">
+    <h2>Nieuwe meldingen</h2>
+    <div id="meldingenLijst">Meldingen worden geladen...</div>
+  </div>
+
+  <div class="card">
+    <h2>Geregistreerde vrijwilligers</h2>
+    <div id="vrijwilligersLijst">Vrijwilligers worden geladen...</div>
+  </div>
+
+</section>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://mrfevkkyxnmahsvcjuyp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ho7tHTzPqsAslnExAjyqSg_thY85HPo";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginScherm = document.getElementById("loginScherm");
+const dashboard = document.getElementById("dashboard");
+const loginMelding = document.getElementById("loginMelding");
+const dashboardMelding = document.getElementById("dashboardMelding");
+
+let kaart = null;
+let kaartLaag = null;
+let meldingenData = [];
+let vrijwilligersData = [];
+
+function toonMelding(element, tekst, fout = false) {
+  element.textContent = tekst;
+  element.className = fout ? "status error" : "status";
+}
+
+function veilig(waarde) {
+  return String(waarde ?? "").replace(/[&<>"']/g, teken => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[teken]);
+}
+
+function normaliseerTelefoon(nummer) {
+  let n = String(nummer || "").replace(/\D/g, "");
+
+  if (n.startsWith("0031")) n = n.substring(2);
+  if (n.startsWith("06")) n = "31" + n.substring(1);
+
+  return n;
+}
+
+function geldigeTelefoon(nummer) {
+  return /^316[0-9]{8}$/.test(nummer);
+}
+
+function toonDashboard(email) {
+  loginScherm.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  document.getElementById("ingelogdEmail").textContent = email;
+  laadGegevens();
+}
+
+function verbergDashboard() {
+  dashboard.classList.add("hidden");
+  loginScherm.classList.remove("hidden");
+}
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const wachtwoord = document.getElementById("wachtwoord").value;
+
+  if (!email || !wachtwoord) {
+    toonMelding(loginMelding, "Vul uw e-mailadres en wachtwoord in.", true);
+    return;
+  }
+
+  toonMelding(loginMelding, "Bezig met inloggen...");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password: wachtwoord
+  });
+
+  if (error) {
+    toonMelding(loginMelding, "Inloggen mislukt: " + error.message, true);
+    return;
+  }
+
+  toonMelding(loginMelding, "Inloggen gelukt.");
+  toonDashboard(data.user.email);
+}
+
+async function uitloggen() {
+  await db.auth.signOut();
+  verbergDashboard();
+  toonMelding(loginMelding, "U bent uitgelogd.");
+}
+
+function maakKaart() {
+  if (kaart) return;
+
+  kaart = L.map("kaart").setView([52.85, 6.55], 9);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(kaart);
+
+  kaartLaag = L.layerGroup().addTo(kaart);
+
+  setTimeout(() => kaart.invalidateSize(), 300);
+}
+
+function toonKaartMarkeringen() {
+  maakKaart();
+  kaartLaag.clearLayers();
+
+  meldingenData.forEach(m => {
+    const lat = Number(m.latitude);
+    const lng = Number(m.longitude);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+    const marker = L.marker([lat, lng]).addTo(kaartLaag);
+
+    marker.bindPopup(
+      "<strong>Nieuwe melding</strong><br>" +
+      veilig(m.straat) + " " + veilig(m.huisnummer) + "<br>" +
+      veilig(m.plaats) + "<br>" +
+      veilig(m.opmerking)
+    );
+  });
+
+  vrijwilligersData.forEach(v => {
+    const lat = Number(v.latitude);
+    const lng = Number(v.longitude);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+    const marker = L.circleMarker([lat, lng], {
+      radius: 8,
+      color: "#176c32",
+      fillColor: "#38a653",
+      fillOpacity: 0.9
+    }).addTo(kaartLaag);
+
+    marker.bindPopup(
+      "<strong>" + veilig(v.naam) + "</strong><br>" +
+      veilig(v.woonplaats) + "<br>" +
+      veilig(v.telefoon)
+    );
+  });
+}
+
+function googleMapsLink(m) {
+  return "https://www.google.com/maps?q=" +
+    encodeURIComponent(m.latitude + "," + m.longitude);
+}
+
+function whatsappVrijwilliger(melding, vrijwilliger) {
+  const nummer = normaliseerTelefoon(vrijwilliger.telefoon);
+
+  if (!geldigeTelefoon(nummer)) {
+    alert("Het telefoonnummer van deze vrijwilliger is niet geldig: " +
+      vrijwilliger.telefoon);
+    return;
+  }
+
+  const bericht =
+    "VALWILD DRenthe - NIEUWE MELDING\n\n" +
+    "Adres: " + (melding.straat || "") + " " +
+    (melding.huisnummer || "") + "\n" +
+    "Plaats: " + (melding.plaats || "") + "\n" +
+    "Opmerking: " + (melding.opmerking || "Geen opmerking") + "\n\n" +
+    "Locatie op Google Maps:\n" + googleMapsLink(melding) + "\n\n" +
+    "Wilt u deze melding oppakken? Neem contact op met de coördinator.";
+
+  const url = "https://wa.me/" + nummer +
+    "?text=" + encodeURIComponent(bericht);
+
+  window.open(url, "_blank");
+}
+
+function toonMeldingen() {
+  const lijst = document.getElementById("meldingenLijst");
+  lijst.innerHTML = "";
+
+  if (!meldingenData.length) {
+    lijst.textContent = "Er zijn nog geen meldingen geregistreerd.";
+    return;
+  }
+
+  meldingenData.forEach(m => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const datum = m.created_at
+      ? new Date(m.created_at).toLocaleString("nl-NL")
+      : "";
+
+    const kop = document.createElement("strong");
+    kop.textContent = (m.straat || "Locatie onbekend") + " " +
+      (m.huisnummer || "") + " - " + (m.plaats || "");
+
+    const info = document.createElement("p");
+    info.textContent =
+      "Datum: " + datum + "\n" +
+      "Opmerking: " + (m.opmerking || "Geen opmerking");
+    info.style.whiteSpace = "pre-line";
+
+    const link = document.createElement("a");
+    link.href = googleMapsLink(m);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Bekijk locatie op Google Maps";
+
+    const keuze = document.createElement("select");
+    keuze.style.width = "100%";
+    keuze.style.padding = "12px";
+    keuze.style.marginTop = "10px";
+
+    const leeg = document.createElement("option");
+    leeg.value = "";
+    leeg.textContent = "Kies een vrijwilliger";
+    keuze.appendChild(leeg);
+
+    vrijwilligersData.forEach((v, index) => {
+      const optie = document.createElement("option");
+      optie.value = String(index);
+      optie.textContent = v.naam + " - " + v.woonplaats;
+      keuze.appendChild(optie);
+    });
+
+    const knop = document.createElement("button");
+    knop.className = "whatsapp";
+    knop.textContent = "Stuur melding via WhatsApp";
+
+    knop.addEventListener("click", () => {
+      if (keuze.value === "") {
+        alert("Kies eerst een vrijwilliger.");
+        return;
+      }
+
+      whatsappVrijwilliger(m, vrijwilligersData[Number(keuze.value)]);
+    });
+
+    item.appendChild(kop);
+    item.appendChild(info);
+    item.appendChild(link);
+    item.appendChild(keuze);
+    item.appendChild(knop);
+
+    lijst.appendChild(item);
+  });
+}
+
+function toonVrijwilligers() {
+  const lijst = document.getElementById("vrijwilligersLijst");
+  lijst.innerHTML = "";
+
+  if (!vrijwilligersData.length) {
+    lijst.textContent = "Er zijn nog geen vrijwilligers geregistreerd.";
+    return;
+  }
+
+  vrijwilligersData.forEach(v => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const naam = document.createElement("strong");
+    naam.textContent = v.naam || "Naam onbekend";
+
+    const info = document.createElement("p");
+    info.textContent =
+      "Woonplaats: " + (v.woonplaats || "-") + "\n" +
+      "Telefoon: " + (v.telefoon || "-");
+    info.style.whiteSpace = "pre-line";
+
+    item.appendChild(naam);
+    item.appendChild(info);
+    lijst.appendChild(item);
+  });
+}
+
+async function laadGegevens() {
+  toonMelding(dashboardMelding, "Meldingen en vrijwilligers ophalen...");
+
+  const { data: meldingen, error: meldingFout } =
+    await db.from("meldingen")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+  if (meldingFout) {
+    toonMelding(
+      dashboardMelding,
+      "Fout bij ophalen meldingen: " + meldingFout.message,
+      true
+    );
+    return;
+  }
+
+  const { data: vrijwilligers, error: vrijwilligerFout } =
+    await db.from("vrijwilligers")
+      .select("*")
+      .order("naam", { ascending: true });
+
+  if (vrijwilligerFout) {
+    toonMelding(
+      dashboardMelding,
+      "Fout bij ophalen vrijwilligers: " + vrijwilligerFout.message,
+      true
+    );
+    return;
+  }
+
+  meldingenData = meldingen || [];
+  vrijwilligersData = vrijwilligers || [];
+
+  toonMeldingen();
+  toonVrijwilligers();
+  toonKaartMarkeringen();
+
+  toonMelding(
+    dashboardMelding,
+    meldingenData.length + " melding(en) en " +
+    vrijwilligersData.length + " vrijwilliger(s) gevonden."
+  );
+}
+
+document.getElementById("loginKnop").addEventListener("click", login);
+document.getElementById("uitloggenKnop").addEventListener("click", uitloggen);
+document.getElementById("vernieuwKnop").addEventListener("click", laadGegevens);
+
+(async function start() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    toonDashboard(data.session.user.email);
+  }
+})();
+</script>
+</body>
+</html>
+
+Let op: dit is de eerste versie om te testen. De code gebruikt de bestaande Supabase-tabellen en het bestaande account. Ik heb hem nog niet live met jouw Supabase-project kunnen testen.
+
+Als je de code hebt geplakt, klik je op Commit changes.
+
+Laat me daarna weten: “coordinator opgeslagen”. Dan pakken we het volgende bestand aan.
+
+Dit vind je misschien ook interessant.
+
+
+
+
+
+
+
 
