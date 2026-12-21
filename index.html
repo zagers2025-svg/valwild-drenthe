@@ -1,756 +1,355 @@
 <!DOCTYPE html>
-
 <html lang="nl">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Valwild Drenthe - Lokatiemelding</title>
-
-<meta name="description" content="Geef hier de lokatie door.">
-
-<meta property="og:title" content="Melding Valwild Drenthe">
-
-<meta property="og:description" content="Geef hier de lokatie door.">
-
-<meta property="og:type" content="website">
-
-<meta property="og:url" content="https://zagers2025-svg.github.io/valwild-drenthe/">
+<title>Valwild Drenthe - Melding doorgeven</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-
 body {
-
   font-family: Arial, sans-serif;
-
-  background: #eef2ed;
-
-  margin: 0;
-
+  max-width: 750px;
+  margin: 20px auto;
   padding: 15px;
-
+  background: #f3f5f2;
+  color: #26352a;
 }
-
-.container {
-
-  max-width: 600px;
-
-  margin: auto;
-
+h1, h2 {
+  color: #285b35;
+  text-align: center;
+}
+.card {
   background: white;
-
-  padding: 20px;
-
-  border-radius: 12px;
-
+  padding: 18px;
+  border-radius: 9px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 7px #00000012;
 }
-
-h1 { color: #285b36; }
-
-button, textarea, input {
-
-  width: 100%;
-
-  padding: 14px;
-
-  margin-top: 12px;
-
-  box-sizing: border-box;
-
-  font-size: 16px;
-
-}
-
-button {
-
-  background: #285b36;
-
-  color: white;
-
-  border: none;
-
-  border-radius: 6px;
-
-  cursor: pointer;
-
-}
-
-button:disabled {
-
-  background: #999;
-
-}
-
-input, textarea {
-
-  border: 1px solid #ccc;
-
-  border-radius: 6px;
-
-}
-
-textarea { min-height: 80px; }
-
-#kaart {
-
-  height: 350px;
-
-  width: 100%;
-
-  margin-top: 15px;
-
-  border-radius: 10px;
-
-}
-
-.status {
-
-  color: #285b36;
-
-  font-weight: bold;
-
-}
-
-.adres {
-
-  margin-top: 20px;
-
-  padding: 15px;
-
-  background: #f3f6f2;
-
-  border-radius: 8px;
-
-}
-
 label {
-
   display: block;
-
-  margin-top: 12px;
-
+  margin-top: 15px;
+  font-weight: bold;
 }
-
-.uitleg {
-
-  background: #f3f6f2;
-
-  padding: 12px;
-
+input, textarea, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin-top: 8px;
+  font-size: 16px;
+  border-radius: 6px;
+}
+input, textarea {
+  border: 1px solid #bbb;
+  background: white;
+}
+textarea {
+  min-height: 90px;
+}
+button {
+  background: #28743b;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.secondary {
+  background: #53665a;
+}
+#kaart {
+  height: 350px;
   border-radius: 8px;
-
-  line-height: 1.5;
-
+  margin-top: 12px;
 }
-
+.small {
+  font-size: 14px;
+  color: #666;
+}
+#meldingStatus {
+  padding: 12px;
+  background: #edf4ed;
+  border-radius: 6px;
+  margin-top: 12px;
+  white-space: pre-wrap;
+}
 </style>
-
 </head>
 
 <body>
 
-<div class="container">
-
 <h1>Valwild Drenthe</h1>
 
-<h3>Melding aanrijding met een ree</h3>
+<div class="card">
+  <h2>Melding van een aanrijding met wild</h2>
+  <p>
+    Geef hieronder de locatie van de aanrijding door.
+    Controleer de kaart voordat u de melding verstuurt.
+  </p>
 
-<p>
+  <button type="button" id="gpsKnop">
+    Bepaal mijn locatie met GPS
+  </button>
 
-U heeft een aanrijding met een ree gemeld.
+  <label for="adres">Of zoek een adres</label>
+  <input id="adres" type="text"
+         placeholder="Bijvoorbeeld Hoofdstraat, Assen">
 
-Geef hieronder de locatie van de aanrijding door.
+  <button type="button" class="secondary" id="zoekKnop">
+    Zoek adres
+  </button>
 
-</p>
+  <p class="small">
+    U kunt de rode marker verslepen naar de exacte locatie.
+    U kunt ook rechtstreeks op de kaart klikken.
+  </p>
 
-<h3>Hoe wilt u de locatie doorgeven?</h3>
+  <div id="kaart"></div>
 
-<button type="button" onclick="gpsLocatie()">
+  <label for="opmerking">Aanvullende informatie (optioneel)</label>
+  <textarea id="opmerking"
+    placeholder="Bijvoorbeeld: ree langs de weg, betrokken voertuig..."></textarea>
 
-Gebruik mijn locatie als u ter plaatse bent
+  <button type="button" id="verstuurKnop">
+    Verstuur melding
+  </button>
 
-</button>
-
-<div class="adres">
-
-<h3>Locatie handmatig invullen</h3>
-
-<p>
-
-Bent u niet ter plaatse of kent u de omgeving niet?
-
-Vul dan hieronder het adres van de aanrijding in.
-
-</p>
-
-<label for="straat">Straat</label>
-
-<input id="straat" type="text" placeholder="Naam van de straat">
-
-<label for="huisnummer">Huisnummer</label>
-
-<input id="huisnummer" type="text" placeholder="Huisnummer (indien bekend)">
-
-<label for="plaats">Plaats</label>
-
-<input id="plaats" type="text" placeholder="Plaatsnaam">
-
-<button type="button" onclick="zoekAdres()">
-
-Zoek adres op kaart
-
-</button>
-
-</div>
-
-<button type="button" onclick="aanpassenLocatie()">
-
-Aanpassen locatie op de kaart
-
-</button>
-
-<p id="gpsStatus" class="status">
-
-Geef de locatie door via GPS of vul het adres in.
-
-</p>
-
-<h3>Locatie aanrijding ree</h3>
-
-<p>
-
-Controleer of de blauwe marker op de juiste plek staat.
-
-U kunt de marker verslepen.
-
-</p>
-
-<div id="kaart"></div>
-
-<label for="opmerking">
-
-<strong>Opmerking (optioneel)</strong>
-
-</label>
-
-<textarea id="opmerking"
-
-placeholder="Bijvoorbeeld: achter dikke boom, in de berm of in de sloot."></textarea>
-
-<div class="uitleg">
-
-<strong>Bijna klaar!</strong>
-
-<p>
-
-Controleer de gegevens en de locatie op de kaart.
-
-Druk daarna op de groene knop.
-
-WhatsApp opent met uw melding.
-
-Controleer het bericht en druk daar op Verzenden.
-
-</p>
-
-</div>
-
-<button type="button" id="verstuurKnop"
-
-onclick="melden()" disabled>
-
-VERSTUUR MELDING NAAR DE COÖRDINATOR
-
-</button>
-
+  <div id="meldingStatus">
+    Bepaal eerst de locatie.
+  </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+const SUPABASE_URL = "https://mrfevkkyxnmahsvcjuyp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ho7tHTzPqsAslnExAjyqSg_thY85HPo";
 
-// Kaart van Drenthe
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-const kaart = L.map('kaart').setView([52.85, 6.55], 10);
-
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-
-  attribution: '&copy; OpenStreetMap'
-
-}).addTo(kaart);
-
-// Locatiegegevens
-
-let marker = null;
-
-let gpsCoordinaten = null;
-
-let aanpassen = false;
-
-let locatieBron = "";
-
-// Coördinatoren
+const parameters = new URLSearchParams(window.location.search);
 
 const coordinatoren = {
-
   "31623332155": "P. Sluis",
-
   "31651982181": "N. Siegers",
-
   "31646434208": "H. Jeuring",
-
   "31653134266": "J. Zagers"
-
 };
 
-// Marker plaatsen
+const coordinatorNummer =
+  parameters.get("coordinator") || "31653134266";
 
-function plaatsMarker(lat, lng) {
+const coordinatorNaam =
+  coordinatoren[coordinatorNummer] || "J. Zagers";
 
-  gpsCoordinaten = { lat: lat, lng: lng };
+let latitude = null;
+let longitude = null;
+let marker = null;
+let locatieBron = "";
+
+const statusVeld = document.getElementById("meldingStatus");
+
+const kaart = L.map("kaart").setView([52.85, 6.55], 9);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "&copy; OpenStreetMap"
+}).addTo(kaart);
+
+function toonStatus(tekst, fout = false) {
+  statusVeld.textContent = tekst;
+  statusVeld.style.background = fout ? "#fff0f0" : "#edf4ed";
+}
+
+function zetLocatie(lat, lng, bron) {
+  latitude = lat;
+  longitude = lng;
+  locatieBron = bron;
 
   if (marker) {
+    marker.setLatLng([lat, lng]);
+  } else {
+    marker = L.marker([lat, lng], {
+      draggable: true
+    }).addTo(kaart);
 
-    kaart.removeLayer(marker);
-
+    marker.on("dragend", function() {
+      const positie = marker.getLatLng();
+      latitude = positie.lat;
+      longitude = positie.lng;
+      locatieBron = "handmatig aangepast";
+      toonStatus("Locatie aangepast. Controleer of de marker goed staat.");
+    });
   }
-
-  marker = L.marker([lat, lng], {
-
-    draggable: true
-
-  }).addTo(kaart);
-
-  marker.bindPopup("Locatie aanrijding ree").openPopup();
-
-  marker.on('dragend', function(e) {
-
-    const positie = e.target.getLatLng();
-
-    gpsCoordinaten = {
-
-      lat: positie.lat,
-
-      lng: positie.lng
-
-    };
-
-    document.getElementById('gpsStatus').innerText =
-
-      "Locatie aangepast. Controleer de positie.";
-
-  });
 
   kaart.setView([lat, lng], 16);
-
-  document.getElementById('verstuurKnop').disabled = false;
-
+  toonStatus("Locatie is ingesteld. Controleer de rode marker.");
 }
 
-// GPS-adres automatisch ophalen
-
-async function vulAdresVanGPS(lat, lng) {
-
-  const status = document.getElementById('gpsStatus');
-
-  status.innerText =
-
-    "GPS gevonden. Straat en plaats worden opgezocht...";
-
-  try {
-
-    const url =
-
-      "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
-
-      encodeURIComponent(lat) +
-
-      "&lon=" +
-
-      encodeURIComponent(lng) +
-
-      "&zoom=18&addressdetails=1";
-
-    const antwoord = await fetch(url, {
-
-      headers: {
-
-        "Accept-Language": "nl"
-
-      }
-
-    });
-
-    if (!antwoord.ok) {
-
-      throw new Error("Adres niet beschikbaar");
-
-    }
-
-    const resultaat = await antwoord.json();
-
-    const adres = resultaat.address || {};
-
-    const straat =
-
-      adres.road ||
-
-      adres.pedestrian ||
-
-      adres.footway ||
-
-      adres.path ||
-
-      "";
-
-    const huisnummer = adres.house_number || "";
-
-    const plaats =
-
-      adres.city ||
-
-      adres.town ||
-
-      adres.village ||
-
-      adres.hamlet ||
-
-      adres.municipality ||
-
-      "";
-
-    document.getElementById('straat').value = straat;
-
-    document.getElementById('huisnummer').value = huisnummer;
-
-    document.getElementById('plaats').value = plaats;
-
-    if (straat || plaats) {
-
-      status.innerText =
-
-        "GPS gevonden! Adres automatisch ingevuld. Controleer de blauwe marker.";
-
-    } else {
-
-      status.innerText =
-
-        "GPS gevonden! Geen straatadres beschikbaar. De locatie staat wel op de kaart.";
-
-    }
-
-  } catch (fout) {
-
-    status.innerText =
-
-      "GPS gevonden! Adres kon niet automatisch worden opgehaald. De locatie staat wel op de kaart. U kunt het adres handmatig invullen.";
-
-  }
-
-}
-
-// GPS ophalen
-
-function gpsLocatie() {
-
-  const status = document.getElementById('gpsStatus');
-
-  aanpassen = false;
-
+document.getElementById("gpsKnop").addEventListener("click", function() {
   if (!navigator.geolocation) {
-
-    status.innerText =
-
-      "Deze telefoon ondersteunt geen GPS-locatie.";
-
+    toonStatus("GPS wordt niet ondersteund door deze browser.", true);
     return;
-
   }
 
-  if (!window.isSecureContext) {
-
-    status.innerText =
-
-      "Locatie werkt alleen via een beveiligde HTTPS-verbinding.";
-
-    return;
-
-  }
-
-  status.innerText =
-
-    "GPS-locatie wordt opgehaald. Even geduld...";
+  toonStatus("GPS-locatie wordt opgehaald...");
 
   navigator.geolocation.getCurrentPosition(
-
-    async function(p) {
-
-      const lat = p.coords.latitude;
-
-      const lng = p.coords.longitude;
-
-      locatieBron = "GPS-locatie";
-
-      document.getElementById('straat').value = "";
-
-      document.getElementById('huisnummer').value = "";
-
-      document.getElementById('plaats').value = "";
-
-      plaatsMarker(lat, lng);
-
-      await vulAdresVanGPS(lat, lng);
-
+    positie => {
+      zetLocatie(
+        positie.coords.latitude,
+        positie.coords.longitude,
+        "GPS"
+      );
     },
-
-    function(fout) {
-
-      if (fout.code === 1) {
-
-        status.innerText =
-
-          "Locatietoegang geweigerd. Geef Safari toestemming voor locatiegebruik.";
-
-      }
-
-      else if (fout.code === 2) {
-
-        status.innerText =
-
-          "GPS-signaal niet beschikbaar. Probeer het opnieuw.";
-
-      }
-
-      else if (fout.code === 3) {
-
-        status.innerText =
-
-          "GPS ophalen duurt te lang. Probeer het opnieuw.";
-
-      }
-
-      else {
-
-        status.innerText =
-
-          "GPS werkt momenteel niet. Probeer het opnieuw.";
-
-      }
-
+    fout => {
+      toonStatus(
+        "GPS-locatie kon niet worden bepaald. Controleer uw locatie-instellingen.",
+        true
+      );
     },
-
     {
-
       enableHighAccuracy: true,
-
-      timeout: 30000,
-
-      maximumAge: 0
-
+      timeout: 15000
     }
-
   );
+});
 
-}
+kaart.on("click", function(e) {
+  zetLocatie(e.latlng.lat, e.latlng.lng, "handmatig op kaart");
+});
 
-// Adres zoeken op de kaart
+document.getElementById("zoekKnop").addEventListener("click", async function() {
+  const adres = document.getElementById("adres").value.trim();
 
-async function zoekAdres() {
-
-  const straat = document.getElementById('straat').value.trim();
-
-  const huisnummer = document.getElementById('huisnummer').value.trim();
-
-  const plaats = document.getElementById('plaats').value.trim();
-
-  const status = document.getElementById('gpsStatus');
-
-  if (!straat || !plaats) {
-
-    alert("Vul minimaal straat en plaats in.");
-
+  if (!adres) {
+    toonStatus("Vul eerst een adres in.", true);
     return;
-
   }
 
-  const adres =
-
-    straat + " " + huisnummer + ", " + plaats +
-
-    ", Drenthe, Nederland";
-
-  status.innerText = "Adres wordt opgezocht...";
-
-  const knop = document.querySelector('.adres button');
-
-  knop.disabled = true;
+  toonStatus("Adres wordt opgezocht...");
 
   try {
-
     const url =
-
-      "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=nl&q=" +
-
+      "https://nominatim.openstreetmap.org/search?format=json&countrycodes=nl&limit=1&q=" +
       encodeURIComponent(adres);
 
     const antwoord = await fetch(url);
-
     const resultaten = await antwoord.json();
 
-    if (resultaten.length === 0) {
-
-      status.innerText =
-
-        "Adres niet gevonden. Controleer het adres of wijs de locatie handmatig aan op de kaart.";
-
+    if (!resultaten.length) {
+      toonStatus("Geen adres gevonden. Probeer een andere zoekopdracht.", true);
       return;
-
     }
 
-    const lat = parseFloat(resultaten[0].lat);
-
-    const lng = parseFloat(resultaten[0].lon);
-
-    locatieBron = "Handmatig ingevuld adres";
-
-    plaatsMarker(lat, lng);
-
-    status.innerText =
-
-      "Adres gevonden. Controleer de blauwe marker op de kaart.";
-
+    zetLocatie(
+      Number(resultaten[0].lat),
+      Number(resultaten[0].lon),
+      "handmatig adres"
+    );
   } catch (fout) {
-
-    status.innerText =
-
-      "Adres opzoeken is niet gelukt. Probeer het later opnieuw of gebruik de kaart.";
-
-  } finally {
-
-    knop.disabled = false;
-
+    toonStatus("Het adres kon niet worden opgezocht.", true);
   }
-
-}
-
-// Locatie aanpassen
-
-function aanpassenLocatie() {
-
-  aanpassen = true;
-
-  document.getElementById('gpsStatus').innerText =
-
-    "Tik op de kaart om de juiste locatie aan te wijzen. U kunt ook de blauwe marker verslepen.";
-
-}
-
-// Klik op kaart om locatie te wijzigen
-
-kaart.on('click', function(e) {
-
-  if (!aanpassen) return;
-
-  plaatsMarker(e.latlng.lat, e.latlng.lng);
-
-  locatieBron = "Handmatig op kaart aangewezen";
-
-  aanpassen = false;
-
-  document.getElementById('gpsStatus').innerText =
-
-    "Locatie aangepast. Controleer de positie.";
-
 });
 
-// Melding versturen naar de juiste coördinator
-
-function melden() {
-
-  const parameters = new URLSearchParams(window.location.search);
-
- const coordinatorNummer = parameters.get("coordinator") || "31653134266";
-
-const coordinatorNaam = coordinatoren[coordinatorNummer] || "H. Zagers";
-
-  if (!coordinatorNaam) {
-
-    alert("Geen geldige coördinator gevonden. Vraag de coördinator om een nieuwe formulierlink.");
-
-    return;
-
-  }
-
-  const straat = document.getElementById('straat').value.trim();
-
-  const huisnummer = document.getElementById('huisnummer').value.trim();
-
-  const plaats = document.getElementById('plaats').value.trim();
-
-  const opmerking = document.getElementById('opmerking').value.trim();
-
-  if (!gpsCoordinaten) {
-
-    alert("Zoek eerst het adres op of gebruik GPS en controleer de kaart.");
-
-    return;
-
-  }
-
-  const lat = gpsCoordinaten.lat;
-
-  const lng = gpsCoordinaten.lng;
-
-  const kaartLink =
-
-    "https://www.google.com/maps?q=" + lat + "," + lng;
-
-  const tekst =
-
-    "\u200EVALWILD DRENTHE – NIEUWE MELDING AANRIJDING REE\n\n" +
-
-    "\u200EDienstdoende coördinator: " + coordinatorNaam + "\n\n" +
-
-    "\u200EGEGEVENS VAN DE MELDING:\n" +
-
-    "\u200EStraat: " + (straat || "Niet ingevuld") + "\n" +
-
-    "\u200EHuisnummer: " + (huisnummer || "Niet bekend") + "\n" +
-
-    "\u200EPlaats: " + (plaats || "Niet ingevuld") + "\n\n" +
-
-    "\u200ELocatiebron: " + locatieBron + "\n\n" +
-
-    "\u200ELOCATIE OP DE KAART:\n" +
-
-    "\u200E" + kaartLink + "\n\n" +
-
-    "\u200EOpmerking: " +
-
-    (opmerking || "Geen aanvullende opmerkingen.");
-
-  const whatsappLink =
-
-    "https://wa.me/" +
-
-    coordinatorNummer +
-
-    "?text=" +
-
-    encodeURIComponent(tekst);
-
-  window.location.href = whatsappLink;
-
+function maakGoogleMapsLink() {
+  return "https://www.google.com/maps?q=" +
+    encodeURIComponent(latitude + "," + longitude);
 }
 
+async function verstuurMelding() {
+  if (latitude === null || longitude === null) {
+    toonStatus("Bepaal eerst de locatie met GPS of via de kaart.", true);
+    return;
+  }
+
+  const opmerking = document.getElementById("opmerking").value.trim();
+
+  const knop = document.getElementById("verstuurKnop");
+  knop.disabled = true;
+  knop.textContent = "Melding wordt opgeslagen...";
+
+  let straat = "";
+  let huisnummer = "";
+  let plaats = "";
+
+  try {
+    const url =
+      "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
+      latitude + "&lon=" + longitude;
+
+    const antwoord = await fetch(url);
+    const gegevens = await antwoord.json();
+    const adres = gegevens.address || {};
+
+    straat = adres.road || adres.pedestrian || "";
+    huisnummer = adres.house_number || "";
+    plaats = adres.city || adres.town || adres.village ||
+             adres.municipality || adres.hamlet || "";
+  } catch (fout) {
+    console.log("Adresgegevens konden niet worden opgehaald.");
+  }
+
+  const melding = {
+    coordinator_nummer: coordinatorNummer,
+    coordinator_naam: coordinatorNaam,
+    straat: straat,
+    huisnummer: huisnummer,
+    plaats: plaats,
+    locatie_bron: locatieBron,
+    latitude: latitude,
+    longitude: longitude,
+    opmerking: opmerking,
+    status: "nieuw"
+  };
+
+  const { error } = await db
+    .from("meldingen")
+    .insert([melding]);
+
+  if (error) {
+    toonStatus(
+      "De melding kon niet in de database worden opgeslagen: " +
+      error.message +
+      "\n\nWilt u de melding toch via WhatsApp versturen?",
+      true
+    );
+
+    knop.disabled = false;
+    knop.textContent = "Verstuur melding";
+
+    if (!confirm("Opslaan in de database is mislukt. Toch via WhatsApp versturen?")) {
+      return;
+    }
+  }
+
+  const bericht =
+    "NIEUWE VALWILDMELDING - DRENTHE\n\n" +
+    "Coördinator: " + coordinatorNaam + "\n" +
+    "Adres: " + straat + " " + huisnummer + "\n" +
+    "Plaats: " + plaats + "\n" +
+    "Opmerking: " + (opmerking || "Geen aanvullende informatie") + "\n\n" +
+    "Locatie op Google Maps:\n" + maakGoogleMapsLink();
+
+  const whatsappUrl =
+    "https://wa.me/" + coordinatorNummer +
+    "?text=" + encodeURIComponent(bericht);
+
+  toonStatus(
+    error
+      ? "WhatsApp wordt geopend. Let op: de melding staat niet in de database."
+      : "Melding opgeslagen. WhatsApp wordt geopend."
+  );
+
+  window.location.href = whatsappUrl;
+}
+
+document.getElementById("verstuurKnop")
+  .addEventListener("click", verstuurMelding);
 </script>
 
 </body>
-
 </html>
-
