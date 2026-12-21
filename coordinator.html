@@ -1,78 +1,16 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Valwild Drenthe - Coördinator</title>
-
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-<style>
-body {
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 15px;
-  background: #f3f5f2;
-  color: #26352a;
+t-weight: bold;
 }
-.container {
-  max-width: 1100px;
-  margin: auto;
-}
-h1, h2 {
-  color: #285b35;
-}
-h1 { text-align: center; }
-.card {
-  background: white;
-  padding: 18px;
-  margin: 15px 0;
-  border-radius: 9px;
-  box-shadow: 0 2px 7px #00000012;
-}
-input, button, select {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 13px;
-  margin: 7px 0;
-  font-size: 16px;
-  border-radius: 6px;
-}
-input, select {
-  border: 1px solid #bbb;
-}
-button {
-  background: #28743b;
-  color: white;
-  border: 0;
-  cursor: pointer;
-  font-weight: bold;
-}
-button.secondary {
-  background: #53665a;
-}
-button.whatsapp {
-  background: #168b48;
-}
+button.secondary { background: #53665a; }
+button.whatsapp { background: #168b48; }
 #kaart {
   height: 480px;
   border-radius: 8px;
   margin-top: 12px;
 }
-.item {
-  border-bottom: 1px solid #ddd;
-  padding: 12px 0;
-}
-.item:last-child {
-  border-bottom: 0;
-}
-.small {
-  color: #666;
-  font-size: 14px;
-}
-.hidden {
-  display: none;
-}
+.item { border-bottom: 1px solid #ddd; padding: 12px 0; }
+.item:last-child { border-bottom: 0; }
+.small { color: #666; font-size: 14px; }
+.hidden { display: none; }
 .status {
   padding: 10px;
   background: #edf4ed;
@@ -80,10 +18,7 @@ button.whatsapp {
   margin: 10px 0;
   white-space: pre-wrap;
 }
-.error {
-  color: #a00000;
-  background: #fff0f0;
-}
+.error { color: #a00000; background: #fff0f0; }
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -134,7 +69,6 @@ button.whatsapp {
     </div>
   </div>
 
-  <!-- NIEUW: MELDER UITNODIGEN -->
   <div class="card">
     <h2>Melder uitnodigen via WhatsApp</h2>
 
@@ -168,7 +102,6 @@ button.whatsapp {
       Vul het nummer in en verstuur de uitnodiging.
     </div>
   </div>
-  <!-- EINDE NIEUW ONDERDEEL -->
 
   <div class="card">
     <h2>Kaart Drenthe</h2>
@@ -199,10 +132,7 @@ button.whatsapp {
 const SUPABASE_URL = "https://mrfevkkyxnmahsvcjuyp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Ho7tHTzPqsAslnExAjyqSg_thY85HPo";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const loginScherm = document.getElementById("loginScherm");
 const dashboard = document.getElementById("dashboard");
@@ -231,10 +161,8 @@ function veilig(waarde) {
 
 function normaliseerTelefoon(nummer) {
   let n = String(nummer || "").replace(/\D/g, "");
-
   if (n.startsWith("0031")) n = n.substring(2);
   if (n.startsWith("06")) n = "31" + n.substring(1);
-
   return n;
 }
 
@@ -242,7 +170,7 @@ function geldigeTelefoon(nummer) {
   return /^316[0-9]{8}$/.test(nummer);
 }
 
-/* NIEUW: MELDLINK VERSTUREN */
+/* MELDLINK VERSTUREN MET NUMMER VAN DE MELDER */
 function verstuurMeldlink() {
   const invoer = document.getElementById("melderTelefoon").value.trim();
   const coordinator = document.getElementById("gekozenCoordinator").value;
@@ -265,8 +193,9 @@ function verstuurMeldlink() {
   }
 
   const meldlink =
-    "https://zagers2025-svg.github.io/valwild-drenthe/?coordinator=" +
-    encodeURIComponent(coordinator);
+    "https://zagers2025-svg.github.io/valwild-drenthe/index.html" +
+    "?coordinator=" + encodeURIComponent(coordinator) +
+    "&melder=" + encodeURIComponent(nummer);
 
   const coordinatorNamen = {
     "31623332155": "P. Sluis",
@@ -298,7 +227,6 @@ function verstuurMeldlink() {
 
   window.open(whatsappUrl, "_blank");
 }
-/* EINDE NIEUW */
 
 function toonDashboard(email) {
   loginScherm.classList.add("hidden");
@@ -353,7 +281,6 @@ function maakKaart() {
   }).addTo(kaart);
 
   kaartLaag = L.layerGroup().addTo(kaart);
-
   setTimeout(() => kaart.invalidateSize(), 300);
 }
 
@@ -364,11 +291,9 @@ function toonKaartMarkeringen() {
   meldingenData.forEach(m => {
     const lat = Number(m.latitude);
     const lng = Number(m.longitude);
-
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
     const marker = L.marker([lat, lng]).addTo(kaartLaag);
-
     marker.bindPopup(
       "<strong>Nieuwe melding</strong><br>" +
       veilig(m.straat) + " " + veilig(m.huisnummer) + "<br>" +
@@ -380,7 +305,6 @@ function toonKaartMarkeringen() {
   vrijwilligersData.forEach(v => {
     const lat = Number(v.latitude);
     const lng = Number(v.longitude);
-
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
     const marker = L.circleMarker([lat, lng], {
@@ -486,7 +410,6 @@ function toonMeldingen() {
         alert("Kies eerst een vrijwilliger.");
         return;
       }
-
       whatsappVrijwilliger(m, vrijwilligersData[Number(keuze.value)]);
     });
 
@@ -495,7 +418,6 @@ function toonMeldingen() {
     item.appendChild(link);
     item.appendChild(keuze);
     item.appendChild(knop);
-
     lijst.appendChild(item);
   });
 }
@@ -580,7 +502,6 @@ document.getElementById("uitnodigKnop").addEventListener("click", verstuurMeldli
 
 (async function start() {
   const { data } = await db.auth.getSession();
-
   if (data.session) {
     toonDashboard(data.session.user.email);
   }
