@@ -30,7 +30,7 @@ h1 { text-align: center; }
   border-radius: 9px;
   box-shadow: 0 2px 7px #00000012;
 }
-input, button {
+input, button, select {
   box-sizing: border-box;
   width: 100%;
   padding: 13px;
@@ -38,7 +38,7 @@ input, button {
   font-size: 16px;
   border-radius: 6px;
 }
-input {
+input, select {
   border: 1px solid #bbb;
 }
 button {
@@ -134,6 +134,42 @@ button.whatsapp {
     </div>
   </div>
 
+  <!-- NIEUW: MELDER UITNODIGEN -->
+  <div class="card">
+    <h2>Melder uitnodigen via WhatsApp</h2>
+
+    <p>
+      Vul het mobiele telefoonnummer van de melder in.
+      De melder ontvangt een link waarmee hij of zij zelf
+      de locatie van het valwild kan doorgeven.
+    </p>
+
+    <label for="melderTelefoon">Mobiel nummer van de melder</label>
+    <input
+      id="melderTelefoon"
+      type="tel"
+      placeholder="Bijvoorbeeld 06 12345678"
+      autocomplete="tel"
+    >
+
+    <label for="gekozenCoordinator">Welke coördinator ontvangt de melding?</label>
+    <select id="gekozenCoordinator">
+      <option value="31623332155">P. Sluis</option>
+      <option value="31651982181">N. Siegers</option>
+      <option value="31646434208">H. Jeuring</option>
+      <option value="31653134266" selected>J. Zagers</option>
+    </select>
+
+    <button id="uitnodigKnop" class="whatsapp" type="button">
+      Verstuur meldlink naar melder via WhatsApp
+    </button>
+
+    <div id="uitnodigingMelding" class="status">
+      Vul het nummer in en verstuur de uitnodiging.
+    </div>
+  </div>
+  <!-- EINDE NIEUW ONDERDEEL -->
+
   <div class="card">
     <h2>Kaart Drenthe</h2>
     <p class="small">
@@ -205,6 +241,64 @@ function normaliseerTelefoon(nummer) {
 function geldigeTelefoon(nummer) {
   return /^316[0-9]{8}$/.test(nummer);
 }
+
+/* NIEUW: MELDLINK VERSTUREN */
+function verstuurMeldlink() {
+  const invoer = document.getElementById("melderTelefoon").value.trim();
+  const coordinator = document.getElementById("gekozenCoordinator").value;
+  const melding = document.getElementById("uitnodigingMelding");
+
+  const nummer = normaliseerTelefoon(invoer);
+
+  if (!invoer) {
+    toonMelding(melding, "Vul eerst het telefoonnummer van de melder in.", true);
+    return;
+  }
+
+  if (!geldigeTelefoon(nummer)) {
+    toonMelding(
+      melding,
+      "Dit telefoonnummer lijkt niet geldig. Vul een Nederlands mobiel nummer in, bijvoorbeeld 06 12345678.",
+      true
+    );
+    return;
+  }
+
+  const meldlink =
+    "https://zagers2025-svg.github.io/valwild-drenthe/?coordinator=" +
+    encodeURIComponent(coordinator);
+
+  const coordinatorNamen = {
+    "31623332155": "P. Sluis",
+    "31651982181": "N. Siegers",
+    "31646434208": "H. Jeuring",
+    "31653134266": "J. Zagers"
+  };
+
+  const bericht =
+    "Goedendag,\n\n" +
+    "Wilt u een melding van valwild doorgeven aan Valwild Drenthe?\n\n" +
+    "Open daarvoor onderstaande link:\n" +
+    meldlink + "\n\n" +
+    "U kunt zelf de locatie van het valwild invoeren, " +
+    "of uw GPS-locatie gebruiken. U kunt de marker op de kaart " +
+    "ook verplaatsen naar de juiste plek.\n\n" +
+    "Uw melding wordt doorgestuurd naar " +
+    coordinatorNamen[coordinator] + ".\n\n" +
+    "Alvast bedankt.";
+
+  const whatsappUrl =
+    "https://wa.me/" + nummer +
+    "?text=" + encodeURIComponent(bericht);
+
+  toonMelding(
+    melding,
+    "WhatsApp wordt geopend. Controleer het bericht en verstuur het daarna."
+  );
+
+  window.open(whatsappUrl, "_blank");
+}
+/* EINDE NIEUW */
 
 function toonDashboard(email) {
   loginScherm.classList.add("hidden");
@@ -319,7 +413,7 @@ function whatsappVrijwilliger(melding, vrijwilliger) {
   }
 
   const bericht =
-    "VALWILD DRenthe - NIEUWE MELDING\n\n" +
+    "VALWILD DRENTHE - NIEUWE MELDING\n\n" +
     "Adres: " + (melding.straat || "") + " " +
     (melding.huisnummer || "") + "\n" +
     "Plaats: " + (melding.plaats || "") + "\n" +
@@ -482,6 +576,7 @@ async function laadGegevens() {
 document.getElementById("loginKnop").addEventListener("click", login);
 document.getElementById("uitloggenKnop").addEventListener("click", uitloggen);
 document.getElementById("vernieuwKnop").addEventListener("click", laadGegevens);
+document.getElementById("uitnodigKnop").addEventListener("click", verstuurMeldlink);
 
 (async function start() {
   const { data } = await db.auth.getSession();
