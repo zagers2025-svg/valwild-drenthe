@@ -1,70 +1,4 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Valwild Drenthe - Melding maken</title>
-
-  <link rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 18px;
-      background: #f3f5f2;
-      color: #222;
-    }
-
-    .container {
-      max-width: 700px;
-      margin: auto;
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px #0002;
-    }
-
-    h1 {
-      color: #245c35;
-      margin-top: 0;
-    }
-
-    label {
-      display: block;
-      font-weight: bold;
-      margin-top: 17px;
-      margin-bottom: 7px;
-    }
-
-    input, textarea, button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 13px;
-      font-size: 16px;
-      border-radius: 7px;
-    }
-
-    input, textarea {
-      border: 1px solid #bbb;
-    }
-
-    textarea {
-      min-height: 85px;
-    }
-
-    button {
-      border: 0;
-      background: #28743d;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    button.secondary {
-      background: #315d82;
+: #315d82;
     }
 
     button:disabled {
@@ -109,9 +43,6 @@
 
   <label for="melder">Naam melder</label>
   <input id="melder" type="text" placeholder="Uw naam">
-
-  <label for="telefoon">Telefoonnummer melder</label>
-  <input id="telefoon" type="tel" placeholder="06...">
 
   <label>Hoe wilt u de locatie bepalen?</label>
 
@@ -163,7 +94,7 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-// Standaardcoördinator: J. Zagers
+// Coördinatoren
 const coordinators = {
   "31623332155": "P. Sluis",
   "31651982181": "N. Siegers",
@@ -171,7 +102,9 @@ const coordinators = {
   "31653134266": "J. Zagers"
 };
 
+// Gegevens uit de uitnodigingslink ophalen
 const params = new URLSearchParams(window.location.search);
+
 let coordinatorPhone = params.get("coordinator") || "31653134266";
 
 if (!coordinators[coordinatorPhone]) {
@@ -180,9 +113,28 @@ if (!coordinators[coordinatorPhone]) {
 
 const coordinatorName = coordinators[coordinatorPhone];
 
+// Telefoonnummer van de melder komt uit de uitnodigingslink
+const melderTelefoon = String(params.get("melder") || "").replace(/\D/g, "");
+
+function geldigMelderNummer(nummer) {
+  return /^316[0-9]{8}$/.test(nummer);
+}
+
+const uitnodigingGeldig = geldigMelderNummer(melderTelefoon);
+
 let latitude = null;
 let longitude = null;
 let gekozenAdres = "";
+
+const statusElement = document.getElementById("status");
+
+if (!uitnodigingGeldig) {
+  statusElement.textContent =
+    "Deze meldlink is niet geldig of bevat geen telefoonnummer. " +
+    "Neem contact op met de coördinator voor een nieuwe uitnodiging.";
+
+  document.getElementById("verstuurButton").disabled = true;
+}
 
 const map = L.map("map").setView([52.85, 6.55], 9);
 
@@ -254,7 +206,7 @@ document.getElementById("gpsButton").addEventListener("click", function () {
       );
       status.textContent = "GPS-locatie is bepaald. Controleer de kaart.";
     },
-    function (error) {
+    function () {
       status.textContent =
         "Locatie kon niet worden opgehaald. Voer de locatie handmatig in.";
     },
@@ -336,17 +288,18 @@ async function verstuurMelding() {
   const button = document.getElementById("verstuurButton");
   const status = document.getElementById("status");
 
+  if (!uitnodigingGeldig) {
+    status.textContent =
+      "Geen geldig telefoonnummer in de uitnodigingslink. " +
+      "Vraag de coördinator om een nieuwe link.";
+    return;
+  }
+
   const melder = document.getElementById("melder").value.trim();
-  const telefoon = document.getElementById("telefoon").value.trim();
   const opmerking = document.getElementById("opmerking").value.trim();
 
   if (!melder) {
     status.textContent = "Vul uw naam in.";
-    return;
-  }
-
-  if (!telefoon) {
-    status.textContent = "Vul uw telefoonnummer in.";
     return;
   }
 
@@ -364,7 +317,7 @@ async function verstuurMelding() {
 
   const melding = {
     melder: melder,
-    telefoon: telefoon,
+    telefoon: melderTelefoon,
     latitude: latitude,
     longitude: longitude,
     locatie: gekozenAdres,
@@ -385,6 +338,7 @@ async function verstuurMelding() {
     opgeslagen = true;
   } catch (error) {
     console.error("Opslaan mislukt:", error);
+
     const doorgaan = confirm(
       "De melding kon niet in de database worden opgeslagen.\n\n" +
       "Wilt u de melding toch via WhatsApp versturen?"
@@ -400,7 +354,7 @@ async function verstuurMelding() {
   const bericht =
     "MELDING VALWILD DRENTHE\n\n" +
     "Melder: " + melder + "\n" +
-    "Telefoon: " + telefoon + "\n" +
+    "Telefoon: " + melderTelefoon + "\n" +
     "Locatie: " + gekozenAdres + "\n" +
     "Coördinaten: " + latitude.toFixed(6) + ", " +
     longitude.toFixed(6) + "\n" +
