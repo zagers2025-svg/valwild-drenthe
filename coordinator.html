@@ -303,7 +303,8 @@
     <section class="panel">
       <h2>Kaart van Drenthe</h2>
       <p class="muted">
-        Rode markers zijn openstaande meldingen. Klik op een groene vrijwilliger om deze te selecteren voor inzet.
+        Rode markers zijn openstaande meldingen. Groene markers zijn alle vrijwilligers.
+        Klik op een groene vrijwilliger om deze te selecteren voor inzet.
       </p>
       <div id="kaart"></div>
       <div class="legend">
@@ -345,7 +346,11 @@ const MELDING_LINK =
   "https://zagers2025-svg.github.io/valwild-drenthe/index.html";
 
 let kaart = null;
-let kaartLaag = null;
+
+// De meldingen en vrijwilligers hebben ieder hun eigen kaartlaag.
+let meldingenLaag = null;
+let vrijwilligersLaag = null;
+
 let huidigeMeldingen = [];
 let huidigeVrijwilligers = [];
 let geselecteerdeVrijwilligerIndex = null;
@@ -406,7 +411,7 @@ function meldingNaam(m) {
   return m.melder || m.naam || "Naam niet ingevuld";
 }
 
-// KAART
+// KAART INITIALISEREN
 function initialiseerKaart() {
   if (kaart) {
     setTimeout(() => kaart.invalidateSize(), 100);
@@ -419,14 +424,22 @@ function initialiseerKaart() {
     attribution: "&copy; OpenStreetMap"
   }).addTo(kaart);
 
-  kaartLaag = L.layerGroup().addTo(kaart);
+  // Twee afzonderlijke kaartlagen.
+  meldingenLaag = L.layerGroup().addTo(kaart);
+  vrijwilligersLaag = L.layerGroup().addTo(kaart);
 }
 
+// KAART TEKENEN
 function tekenKaart() {
   initialiseerKaart();
-  kaartLaag.clearLayers();
 
-  // Alleen openstaande meldingen tonen
+  // Alleen de rode meldingslaag wordt gewist.
+  meldingenLaag.clearLayers();
+
+  // De groene laag wordt afzonderlijk ververst.
+  vrijwilligersLaag.clearLayers();
+
+  // RODE MARKERS: OPENSTAANDE MELDINGEN
   huidigeMeldingen.forEach(m => {
     if (!geldigeCoordinaten(m.latitude, m.longitude)) return;
 
@@ -448,10 +461,10 @@ function tekenKaart() {
       veilig(datumTekst(m.created_at))
     );
 
-    marker.addTo(kaartLaag);
+    marker.addTo(meldingenLaag);
   });
 
-  // Vrijwilligers aanklikbaar maken
+  // GROENE MARKERS: ALLE VRIJWILLIGERS
   huidigeVrijwilligers.forEach((v, index) => {
     if (!geldigeCoordinaten(v.latitude, v.longitude)) return;
 
@@ -475,7 +488,7 @@ function tekenKaart() {
       "Selecteer voor inzet</button>"
     );
 
-    marker.addTo(kaartLaag);
+    marker.addTo(vrijwilligersLaag);
   });
 
   setTimeout(() => kaart.invalidateSize(), 150);
@@ -531,12 +544,6 @@ function toonMeldingen() {
       veilig(v.woonplaats || "Woonplaats onbekend") +
       '</option>'
     ).join("");
-
-    const voorafGeselecteerd =
-      geselecteerdeVrijwilligerIndex !== null &&
-      huidigeVrijwilligers[geselecteerdeVrijwilligerIndex]
-        ? String(geselecteerdeVrijwilligerIndex)
-        : "";
 
     return `
       <div class="item">
@@ -715,7 +722,6 @@ async function laadGegevens() {
       throw new Error("Vrijwilligers ophalen: " + vrijwilligersResultaat.error.message);
     }
 
-    // Afgehandelde meldingen blijven in Supabase, maar worden hier niet getoond.
     huidigeMeldingen = (meldingenResultaat.data || []).filter(
       m => m.status !== "afgehandeld"
     );
@@ -738,6 +744,8 @@ async function laadGegevens() {
 
     toonMeldingen();
     toonVrijwilligers();
+
+    // Teken altijd beide kaartlagen opnieuw.
     tekenKaart();
 
     toonStatus(
