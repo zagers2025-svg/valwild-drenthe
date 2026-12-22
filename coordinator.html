@@ -20,37 +20,43 @@
     header {
       background: #174b35;
       color: white;
-      padding: 18px;
+      padding: 17px;
       text-align: center;
     }
 
-    header h1 { margin: 0; font-size: 24px; }
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
 
     main {
-      max-width: 1200px;
-      margin: 20px auto;
-      padding: 0 14px;
+      max-width: 900px;
+      margin: 14px auto;
+      padding: 0 12px;
     }
 
     .paneel {
       background: white;
       border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 2px 8px #00000012;
     }
 
-    h2 { margin-top: 0; color: #174b35; }
+    h2 {
+      margin-top: 0;
+      color: #174b35;
+      font-size: 20px;
+    }
 
-    label {
-      display: block;
-      font-weight: bold;
-      margin: 12px 0 5px;
+    h3 {
+      color: #174b35;
+      margin: 0 0 8px;
     }
 
     input, select, button {
       width: 100%;
-      padding: 12px;
+      padding: 13px;
       border: 1px solid #cbd5ce;
       border-radius: 8px;
       font-size: 16px;
@@ -62,15 +68,24 @@
       color: white;
       font-weight: bold;
       cursor: pointer;
-      margin-top: 10px;
+      margin-top: 9px;
     }
 
-    button:hover { background: #105332; }
+    button:disabled {
+      opacity: 0.6;
+    }
 
     button.secundair { background: #52665a; }
     button.rood { background: #a83232; }
+    button.blauw { background: #245c9a; }
 
-    .verborgen { display: none; }
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 12px 0 5px;
+    }
+
+    .verborgen { display: none !important; }
 
     .status {
       margin-top: 10px;
@@ -78,85 +93,37 @@
       line-height: 1.5;
     }
 
-    .statistieken {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
+    .klein {
+      color: #64736a;
+      font-size: 13px;
+      line-height: 1.5;
     }
 
-    .statistiek {
-      background: #e4efe8;
+    .melding {
+      border: 1px solid #dce5de;
+      border-left: 5px solid #c64a40;
       border-radius: 10px;
       padding: 14px;
-      text-align: center;
-    }
-
-    .statistiek strong {
-      display: block;
-      font-size: 25px;
-      color: #174b35;
-    }
-
-    #kaart {
-      width: 100%;
-      height: 430px;
-      border-radius: 10px;
-      margin-top: 10px;
-    }
-
-    .kolommen {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-
-    .item {
-      border: 1px solid #dce5de;
-      border-radius: 10px;
-      padding: 13px;
-      margin-bottom: 12px;
+      margin: 12px 0;
       overflow-wrap: anywhere;
     }
 
-    .item h3 {
-      margin: 0 0 8px;
-      color: #174b35;
-    }
-
-    .item p {
+    .melding p, .vrijwilliger p {
       margin: 5px 0;
       line-height: 1.4;
     }
 
-    .klein {
-      color: #64736a;
-      font-size: 13px;
-    }
-
-    .melding-item {
-      border-left: 5px solid #c64a40;
-    }
-
-    .melding-item.geselecteerd {
-      border: 2px solid #176b43;
-      border-left: 6px solid #176b43;
+    .geselecteerde-melding {
       background: #f1f8f3;
+      border: 2px solid #176b43;
     }
 
-    .keuze-knop {
-      background: #245c9a;
-    }
-
-    .keuze-knop:hover { background: #194879; }
-
-    .kaart-knop {
-      background: #176b43;
-    }
-
-    .kaart-knop:disabled {
-      background: #9aa79f;
-      cursor: not-allowed;
+    .vrijwilliger {
+      border: 1px solid #dce5de;
+      border-radius: 10px;
+      padding: 13px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
     }
 
     .kaart-uitleg {
@@ -167,11 +134,56 @@
       line-height: 1.5;
     }
 
-    @media (max-width: 700px) {
-      .kolommen { grid-template-columns: 1fr; }
-      .statistieken { grid-template-columns: 1fr 1fr 1fr; }
-      #kaart { height: 350px; }
-      main { margin-top: 12px; }
+    #kaart {
+      width: 100%;
+      height: 52vh;
+      min-height: 360px;
+      border-radius: 10px;
+      margin-top: 10px;
+      background: #e5e5e5;
+    }
+
+    .statistieken {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .statistiek {
+      background: #e4efe8;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .statistiek strong {
+      display: block;
+      font-size: 23px;
+      color: #174b35;
+    }
+
+    .actieknop {
+      font-size: 17px;
+      padding: 15px;
+    }
+
+    details summary {
+      color: #174b35;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 5px 0;
+    }
+
+    .afgehandeld {
+      border-left-color: #7a8a80;
+    }
+
+    @media (max-width: 600px) {
+      main { margin-top: 10px; }
+      header h1 { font-size: 20px; }
+      #kaart { height: 50vh; min-height: 340px; }
+      .paneel { padding: 13px; }
     }
   </style>
 </head>
@@ -188,7 +200,8 @@
 
       <form id="loginForm">
         <label for="email">E-mailadres</label>
-        <input id="email" type="email" value="zagers2025@gmail.com" required>
+        <input id="email" type="email"
+          value="zagers2025@gmail.com" required>
 
         <label for="password">Wachtwoord</label>
         <input id="password" type="password" required>
@@ -199,7 +212,7 @@
       <div id="loginStatus" class="status"></div>
     </section>
 
-    <!-- DASHBOARD -->
+    <!-- HOOFDSCHERM MET OPEN MELDINGEN -->
     <section id="dashboard" class="verborgen">
 
       <section class="paneel">
@@ -211,82 +224,99 @@
         <div id="dashboardStatus" class="status"></div>
       </section>
 
-      <section class="statistieken">
+      <div class="statistieken">
         <div class="statistiek">
-          <strong id="aantalMeldingen">0</strong>
-          Meldingen
+          <strong id="aantalOpen">0</strong>
+          Open meldingen
         </div>
-
         <div class="statistiek">
           <strong id="aantalVrijwilligers">0</strong>
           Vrijwilligers
         </div>
+      </div>
 
-        <div class="statistiek">
-          <strong id="aantalMetLocatie">0</strong>
-          Met locatie
-        </div>
-      </section>
-
-      <!-- MELDER UITNODIGEN -->
       <section class="paneel">
-        <h2>Nieuwe melder uitnodigen</h2>
-        <p>
-          Dit onderdeel is alleen bedoeld om iemand die nog geen melding
-          heeft gedaan de meldlink te sturen.
+        <h2>Open meldingen</h2>
+        <p class="klein">
+          Kies een melding om de kaart en de vrijwilligers in de buurt te bekijken.
         </p>
-
-        <label for="melderTelefoon">Telefoonnummer melder</label>
-        <input id="melderTelefoon" type="tel" placeholder="Bijvoorbeeld 06 12345678">
-
-        <label for="ontvanger">Welke coördinator ontvangt de melding?</label>
-        <select id="ontvanger">
-          <option value="">Kies een coördinator</option>
-          <option value="31623332155|P. Sluis">P. Sluis</option>
-          <option value="31651982181|N. Siegers">N. Siegers</option>
-          <option value="31646434208|H. Jeuring">H. Jeuring</option>
-          <option value="31653134266|J. Zagers">J. Zagers</option>
-        </select>
-
-        <button id="inviteButton" type="button">
-          Verstuur meldlink via WhatsApp
-        </button>
-
-        <div id="inviteStatus" class="status"></div>
-      </section>
-
-      <!-- MELDINGEN -->
-      <section class="paneel">
-        <h2>1. Kies de melding</h2>
-        <p>
-          Kies hieronder de melding waarvoor je een vrijwilliger wilt inzetten.
-          Daarna worden alleen vrijwilligers binnen 20 km op de kaart getoond.
-        </p>
-
         <div id="meldingenLijst">Meldingen worden geladen...</div>
       </section>
 
-      <!-- KAART -->
       <section class="paneel">
-        <h2>2. Kies een vrijwilliger op de kaart</h2>
+        <details>
+          <summary>Nieuwe melder uitnodigen via WhatsApp</summary>
 
-        <div class="kaart-uitleg" id="kaartUitleg">
-          Kies eerst een melding. Daarna verschijnen de vrijwilligers
-          binnen 20 km van die melding.
+          <p class="klein">
+            Stuur iemand een link waarmee diegene een nieuwe melding kan doorgeven.
+          </p>
+
+          <label for="melderTelefoon">Telefoonnummer melder</label>
+          <input id="melderTelefoon" type="tel"
+            placeholder="Bijvoorbeeld 06 12345678">
+
+          <label for="ontvanger">Welke coördinator ontvangt de melding?</label>
+          <select id="ontvanger">
+            <option value="">Kies een coördinator</option>
+            <option value="31623332155|P. Sluis">P. Sluis</option>
+            <option value="31651982181|N. Siegers">N. Siegers</option>
+            <option value="31646434208|H. Jeuring">H. Jeuring</option>
+            <option value="31653134266|J. Zagers">J. Zagers</option>
+          </select>
+
+          <button id="inviteButton" type="button">
+            Verstuur meldlink via WhatsApp
+          </button>
+
+          <div id="inviteStatus" class="status"></div>
+        </details>
+      </section>
+
+      <section class="paneel">
+        <details>
+          <summary>Afgehandelde meldingen bekijken</summary>
+          <div id="afgehandeldLijst"></div>
+        </details>
+      </section>
+    </section>
+
+    <!-- APART SCHERM VOOR HET AFHANDELEN VAN EEN MELDING -->
+    <section id="behandelScherm" class="verborgen">
+
+      <button id="terugKnop" class="secundair" type="button">
+        ← Terug naar alle open meldingen
+      </button>
+
+      <section class="paneel">
+        <h2>Geselecteerde melding</h2>
+        <div id="meldingDetails"></div>
+      </section>
+
+      <section class="paneel">
+        <h2>Vrijwilligers binnen 20 km</h2>
+
+        <div class="kaart-uitleg">
+          De rode marker is de locatie van de melding.
+          De blauwe markers zijn vrijwilligers met een standplaats
+          binnen 20 kilometer.
         </div>
 
         <div id="kaart"></div>
         <div id="kaartStatus" class="status"></div>
       </section>
 
-      <!-- VRIJWILLIGERSLIJST -->
       <section class="paneel">
-        <h2>Vrijwilligers binnen 20 km</h2>
-        <div id="vrijwilligersLijst">
-          Kies eerst een melding om vrijwilligers te zien.
-        </div>
+        <h2>Kies een vrijwilliger</h2>
+        <p class="klein">
+          Bekijk de afstand en tik op 'Zet deze vrijwilliger in'.
+          WhatsApp wordt daarna geopend met de melding ingevuld.
+        </p>
+        <div id="vrijwilligersLijst"></div>
       </section>
 
+      <button id="terugKnopOnder" class="secundair" type="button">
+        ← Terug naar alle open meldingen
+      </button>
     </section>
   </main>
 
@@ -294,7 +324,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    // SUPABASE VERBINDING
     const SUPABASE_URL = "https://mrfevkkyxnmahsvcjuyp.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Ho7tHTzPqsAslnExAjyqSg_thY85HPo";
 
@@ -315,26 +344,17 @@
     let geselecteerdeMelding = null;
     let vrijwilligersBinnenStraal = [];
 
-    const $ = (id) => document.getElementById(id);
+    const $ = id => document.getElementById(id);
 
-    // TELEFOONNUMMERS OMZETTEN NAAR INTERNATIONAAL FORMAAT
     function telefoonNormaliseren(waarde) {
       let nummer = String(waarde || "")
         .trim()
         .replace(/\D/g, "");
 
       if (nummer.startsWith("0031")) {
+        nummer = nummer.substring(4);
+      } else if (nummer.startsWith("31")) {
         nummer = nummer.substring(2);
-      }
-
-      if (nummer.startsWith("31")) {
-        nummer = nummer.substring(2);
-
-        if (nummer.startsWith("0")) {
-          nummer = nummer.substring(1);
-        }
-
-        return "31" + nummer;
       }
 
       if (nummer.startsWith("0")) {
@@ -345,23 +365,11 @@
         return "31" + nummer;
       }
 
-      return nummer;
+      return "";
     }
 
     function geldigNederlandsNummer(nummer) {
-      return /^31[0-9]{9}$/.test(nummer);
-    }
-
-    function veilig(waarde) {
-      return String(waarde ?? "").replace(/[&<>"']/g, function(teken) {
-        return {
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#039;"
-        }[teken];
-      });
+      return /^31[1-9][0-9]{8}$/.test(nummer);
     }
 
     function meldingNaam(melding) {
@@ -379,32 +387,30 @@
 
     function datumWeergeven(datum) {
       if (!datum) return "Onbekend";
-
       const d = new Date(datum);
-
       if (isNaN(d.getTime())) return "Onbekend";
-
       return d.toLocaleString("nl-NL");
     }
 
-    // AFSTAND BEREKENEN TUSSEN TWEE LOCATIES
     function afstandInKm(lat1, lon1, lat2, lon2) {
       const aardeKm = 6371;
-      const naarRadialen = graden => graden * Math.PI / 180;
+      const rad = graden => graden * Math.PI / 180;
 
-      const verschilLat = naarRadialen(lat2 - lat1);
-      const verschilLon = naarRadialen(lon2 - lon1);
+      const verschilLat = rad(lat2 - lat1);
+      const verschilLon = rad(lon2 - lon1);
 
       const a =
-        Math.sin(verschilLat / 2) * Math.sin(verschilLat / 2) +
-        Math.cos(naarRadialen(lat1)) *
-        Math.cos(naarRadialen(lat2)) *
-        Math.sin(verschilLon / 2) *
-        Math.sin(verschilLon / 2);
+        Math.sin(verschilLat / 2) ** 2 +
+        Math.cos(rad(lat1)) *
+        Math.cos(rad(lat2)) *
+        Math.sin(verschilLon / 2) ** 2;
 
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return aardeKm * 2 *
+        Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
 
-      return aardeKm * c;
+    function isAfgehandeld(melding) {
+      return String(melding.status || "").toLowerCase() === "afgehandeld";
     }
 
     // INLOGGEN
@@ -414,12 +420,9 @@
       $("loginStatus").textContent = "Bezig met inloggen...";
       $("loginButton").disabled = true;
 
-      const email = $("email").value.trim();
-      const password = $("password").value;
-
       const { data, error } = await db.auth.signInWithPassword({
-        email: email,
-        password: password
+        email: $("email").value.trim(),
+        password: $("password").value
       });
 
       $("loginButton").disabled = false;
@@ -444,10 +447,11 @@
 
     async function toonDashboard(user) {
       $("loginPanel").classList.add("verborgen");
+      $("behandelScherm").classList.add("verborgen");
       $("dashboard").classList.remove("verborgen");
+
       $("accountEmail").textContent = user.email || "";
 
-      initialiseerKaart();
       await laadAlles();
     }
 
@@ -455,6 +459,251 @@
       await db.auth.signOut();
       location.reload();
     });
+
+    // GEGEVENS OPHALEN
+    async function laadAlles() {
+      $("dashboardStatus").textContent = "Gegevens worden opgehaald...";
+
+      const eerderGeselecteerd = geselecteerdeMelding
+        ? String(geselecteerdeMelding.id)
+        : null;
+
+      const resultaten = await Promise.all([
+        db.from("meldingen")
+          .select("*")
+          .order("created_at", { ascending: false }),
+
+        db.from("vrijwilligers")
+          .select("*")
+          .order("naam", { ascending: true })
+      ]);
+
+      const meldingResultaat = resultaten[0];
+      const vrijwilligerResultaat = resultaten[1];
+
+      if (meldingResultaat.error) {
+        $("meldingenLijst").textContent =
+          "Meldingen ophalen mislukt: " +
+          meldingResultaat.error.message;
+        return;
+      }
+
+      if (vrijwilligerResultaat.error) {
+        $("dashboardStatus").textContent =
+          "Vrijwilligers ophalen mislukt: " +
+          vrijwilligerResultaat.error.message;
+        return;
+      }
+
+      meldingen = meldingResultaat.data || [];
+      vrijwilligers = vrijwilligerResultaat.data || [];
+
+      $("aantalOpen").textContent =
+        meldingen.filter(m => !isAfgehandeld(m)).length;
+
+      $("aantalVrijwilligers").textContent = vrijwilligers.length;
+
+      toonMeldingen();
+
+      $("dashboardStatus").textContent =
+        "Bijgewerkt om " + new Date().toLocaleTimeString("nl-NL");
+
+      if (eerderGeselecteerd) {
+        const opnieuw = meldingen.find(m =>
+          String(m.id) === eerderGeselecteerd && !isAfgehandeld(m)
+        );
+
+        if (opnieuw) {
+          openBehandelScherm(opnieuw);
+        } else {
+          geselecteerdeMelding = null;
+          toonHoofdscherm();
+        }
+      }
+    }
+
+    // HOOFDSCHERM TONEN
+    function toonHoofdscherm() {
+      geselecteerdeMelding = null;
+      $("behandelScherm").classList.add("verborgen");
+      $("dashboard").classList.remove("verborgen");
+      toonMeldingen();
+      window.scrollTo(0, 0);
+    }
+
+    // OPEN MELDINGEN EN AFGEHANDELDE MELDINGEN TONEN
+    function toonMeldingen() {
+      const openLijst = $("meldingenLijst");
+      const klaarLijst = $("afgehandeldLijst");
+
+      openLijst.innerHTML = "";
+      klaarLijst.innerHTML = "";
+
+      const openMeldingen = meldingen.filter(m => !isAfgehandeld(m));
+      const klaarMeldingen = meldingen.filter(m => isAfgehandeld(m));
+
+      if (openMeldingen.length === 0) {
+        openLijst.textContent = "Er zijn momenteel geen open meldingen.";
+      }
+
+      openMeldingen.forEach(melding => {
+        openLijst.appendChild(maakMeldingKaart(melding, false));
+      });
+
+      if (klaarMeldingen.length === 0) {
+        klaarLijst.textContent = "Er zijn nog geen afgehandelde meldingen.";
+      }
+
+      klaarMeldingen.forEach(melding => {
+        klaarLijst.appendChild(maakMeldingKaart(melding, true));
+      });
+    }
+
+    function maakMeldingKaart(melding, afgehandeld) {
+      const adres = [
+        melding.straat,
+        melding.huisnummer,
+        melding.plaats
+      ].filter(Boolean).join(" ");
+
+      const item = document.createElement("div");
+      item.className = "melding" +
+        (afgehandeld ? " afgehandeld" : "");
+
+      const titel = document.createElement("h3");
+      titel.textContent = meldingNaam(melding);
+      item.appendChild(titel);
+
+      const regels = [
+        "Datum: " + datumWeergeven(melding.created_at),
+        "Adres: " + (adres || "Niet ingevuld"),
+        "Telefoon melder: " + (meldingTelefoon(melding) || "Niet bekend"),
+        "Coördinator: " + (melding.coordinator_naam || "Niet bekend"),
+        "Opmerking: " + (melding.opmerking || "Geen opmerking")
+      ];
+
+      regels.forEach(regel => {
+        const p = document.createElement("p");
+        p.textContent = regel;
+        item.appendChild(p);
+      });
+
+      if (!afgehandeld) {
+        const kiesKnop = document.createElement("button");
+        kiesKnop.className = "actieknop";
+        kiesKnop.type = "button";
+        kiesKnop.textContent = "Bekijk melding en kies vrijwilliger";
+
+        kiesKnop.addEventListener("click", () => {
+          openBehandelScherm(melding);
+        });
+
+        item.appendChild(kiesKnop);
+
+        const klaarKnop = document.createElement("button");
+        klaarKnop.className = "secundair";
+        klaarKnop.type = "button";
+        klaarKnop.textContent = "Markeer als afgehandeld";
+
+        klaarKnop.addEventListener("click", () => {
+          wijzigStatus(melding, "afgehandeld");
+        });
+
+        item.appendChild(klaarKnop);
+      } else {
+        const terugKnop = document.createElement("button");
+        terugKnop.className = "secundair";
+        terugKnop.type = "button";
+        terugKnop.textContent = "Zet terug op open";
+
+        terugKnop.addEventListener("click", () => {
+          wijzigStatus(melding, "open");
+        });
+
+        item.appendChild(terugKnop);
+      }
+
+      return item;
+    }
+
+    // APART BEHANDELSCHERM OPENEN
+    function openBehandelScherm(melding) {
+      const lat = Number(melding.latitude);
+      const lon = Number(melding.longitude);
+
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) ||
+          lat === 0 || lon === 0) {
+        alert(
+          "Deze melding heeft geen geldige locatie. " +
+          "De kaart kan daarom niet worden getoond."
+        );
+        return;
+      }
+
+      geselecteerdeMelding = melding;
+
+      vrijwilligersBinnenStraal = vrijwilligers
+        .map(v => {
+          const vLat = Number(v.latitude);
+          const vLon = Number(v.longitude);
+
+          if (!Number.isFinite(vLat) || !Number.isFinite(vLon) ||
+              vLat === 0 || vLon === 0) {
+            return null;
+          }
+
+          return {
+            vrijwilliger: v,
+            afstand: afstandInKm(lat, lon, vLat, vLon)
+          };
+        })
+        .filter(item => item && item.afstand <= STRAAL_KM)
+        .sort((a, b) => a.afstand - b.afstand);
+
+      $("dashboard").classList.add("verborgen");
+      $("behandelScherm").classList.remove("verborgen");
+
+      toonMeldingDetails(melding);
+      toonVrijwilligers();
+
+      // De kaart pas tekenen nadat het aparte scherm zichtbaar is.
+      setTimeout(() => {
+        initialiseerKaart();
+        tekenKaartVoorMelding();
+        kaart.invalidateSize();
+      }, 250);
+
+      window.scrollTo(0, 0);
+    }
+
+    function toonMeldingDetails(melding) {
+      const adres = [
+        melding.straat,
+        melding.huisnummer,
+        melding.plaats
+      ].filter(Boolean).join(" ");
+
+      const details = $("meldingDetails");
+      details.innerHTML = "";
+
+      const regels = [
+        ["Melder", meldingNaam(melding)],
+        ["Telefoon melder", meldingTelefoon(melding) || "Niet bekend"],
+        ["Adres", adres || "Niet ingevuld"],
+        ["Coördinator", melding.coordinator_naam || "Niet bekend"],
+        ["Datum", datumWeergeven(melding.created_at)],
+        ["Opmerking", melding.opmerking || "Geen opmerking"]
+      ];
+
+      regels.forEach(regel => {
+        const p = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = regel[0] + ": ";
+        p.appendChild(strong);
+        p.appendChild(document.createTextNode(regel[1]));
+        details.appendChild(p);
+      });
+    }
 
     // KAART INITIALISEREN
     function initialiseerKaart() {
@@ -472,236 +721,23 @@
       kaartLaag = L.layerGroup().addTo(kaart);
     }
 
-    // GEGEVENS OPHALEN
-    async function laadAlles() {
-      $("dashboardStatus").textContent = "Gegevens worden opgehaald...";
-
-      await Promise.all([
-        laadMeldingen(),
-        laadVrijwilligers()
-      ]);
-
-      $("dashboardStatus").textContent =
-        "Gegevens bijgewerkt: " + new Date().toLocaleTimeString("nl-NL");
-
-      // Bij verversen wordt de eerdere melding opnieuw geselecteerd
-      if (geselecteerdeMelding) {
-        const opnieuw = meldingen.find(function(m) {
-          return String(m.id) === String(geselecteerdeMelding.id);
-        });
-
-        if (opnieuw) {
-          selecteerMelding(opnieuw);
-          return;
-        }
-      }
-
-      tekenLegeKaart();
-    }
-
-    async function laadMeldingen() {
-      const { data, error } = await db
-        .from("meldingen")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        $("meldingenLijst").textContent =
-          "Meldingen ophalen mislukt: " + error.message;
-        return;
-      }
-
-      meldingen = data || [];
-
-      $("aantalMeldingen").textContent = meldingen.length;
-
-      $("aantalMetLocatie").textContent = meldingen.filter(function(m) {
-        return m.latitude !== null &&
-          m.longitude !== null &&
-          m.latitude !== undefined &&
-          m.longitude !== undefined;
-      }).length;
-
-      toonMeldingen();
-    }
-
-    async function laadVrijwilligers() {
-      const { data, error } = await db
-        .from("vrijwilligers")
-        .select("*")
-        .order("naam", { ascending: true });
-
-      if (error) {
-        $("vrijwilligersLijst").textContent =
-          "Vrijwilligers ophalen mislukt: " + error.message;
-        return;
-      }
-
-      vrijwilligers = data || [];
-      $("aantalVrijwilligers").textContent = vrijwilligers.length;
-    }
-
-    // MELDINGEN TONEN
-    function toonMeldingen() {
-      const lijst = $("meldingenLijst");
-      lijst.innerHTML = "";
-
-      if (meldingen.length === 0) {
-        lijst.textContent = "Er zijn nog geen meldingen.";
-        return;
-      }
-
-      meldingen.forEach(function(melding) {
-        const adres = [
-          melding.straat,
-          melding.huisnummer,
-          melding.plaats
-        ].filter(Boolean).join(" ");
-
-        const item = document.createElement("div");
-        item.className = "item melding-item";
-
-        if (
-          geselecteerdeMelding &&
-          String(geselecteerdeMelding.id) === String(melding.id)
-        ) {
-          item.classList.add("geselecteerd");
-        }
-
-        const titel = document.createElement("h3");
-        titel.textContent = meldingNaam(melding);
-        item.appendChild(titel);
-
-        const regels = [
-          "Datum: " + datumWeergeven(melding.created_at),
-          "Adres: " + (adres || "Niet ingevuld"),
-          "Telefoon melder: " + (meldingTelefoon(melding) || "Niet bekend"),
-          "Coördinator: " + (melding.coordinator_naam || "Niet bekend"),
-          "Opmerking: " + (melding.opmerking || "Geen opmerking"),
-          "Status: " + (melding.status || "open")
-        ];
-
-        regels.forEach(function(regel) {
-          const p = document.createElement("p");
-          p.textContent = regel;
-          item.appendChild(p);
-        });
-
-        const kiesKnop = document.createElement("button");
-        kiesKnop.type = "button";
-        kiesKnop.className = "keuze-knop";
-        kiesKnop.textContent =
-          geselecteerdeMelding &&
-          String(geselecteerdeMelding.id) === String(melding.id)
-            ? "Deze melding is geselecteerd"
-            : "Kies deze melding";
-
-        kiesKnop.addEventListener("click", function() {
-          selecteerMelding(melding);
-        });
-
-        item.appendChild(kiesKnop);
-
-        const statusKnop = document.createElement("button");
-        statusKnop.type = "button";
-        statusKnop.className = "secundair";
-        statusKnop.textContent =
-          melding.status === "afgehandeld"
-            ? "Zet terug op open"
-            : "Markeer als afgehandeld";
-
-        statusKnop.addEventListener("click", function() {
-          wijzigStatus(melding);
-        });
-
-        item.appendChild(statusKnop);
-        lijst.appendChild(item);
-      });
-    }
-
-    // MELDING SELECTEREN
-    function selecteerMelding(melding) {
-      const lat = Number(melding.latitude);
-      const lon = Number(melding.longitude);
-
-      if (!Number.isFinite(lat) || !Number.isFinite(lon) || !lat || !lon) {
-        alert(
-          "Deze melding heeft geen geldige locatie. " +
-          "Kies een melding met een bekende locatie."
-        );
-        return;
-      }
-
-      geselecteerdeMelding = melding;
-
-      // Alleen vrijwilligers met een standplaats binnen 20 km
-      vrijwilligersBinnenStraal = vrijwilligers
-        .map(function(v) {
-          const vLat = Number(v.latitude);
-          const vLon = Number(v.longitude);
-
-          if (
-            !Number.isFinite(vLat) ||
-            !Number.isFinite(vLon) ||
-            !vLat ||
-            !vLon
-          ) {
-            return null;
-          }
-
-          const afstand = afstandInKm(lat, lon, vLat, vLon);
-
-          return {
-            vrijwilliger: v,
-            afstand: afstand
-          };
-        })
-        .filter(function(item) {
-          return item && item.afstand <= STRAAL_KM;
-        })
-        .sort(function(a, b) {
-          return a.afstand - b.afstand;
-        });
-
-      $("kaartUitleg").innerHTML =
-        "<strong>Geselecteerde melding:</strong> " +
-        veilig(meldingNaam(melding)) +
-        "<br><strong>Coördinator:</strong> " +
-        veilig(melding.coordinator_naam || "Niet ingevuld") +
-        "<br>De kaart toont nu alleen vrijwilligers binnen 20 km.";
-
-      toonMeldingen();
-      toonVrijwilligersBinnenStraal();
-      tekenKaartVoorMelding();
-    }
-
-    // KAART TONEN VOOR GESELECTEERDE MELDING
+    // KAART MET MELDING EN VRIJWILLIGERS
     function tekenKaartVoorMelding() {
       if (!kaart || !kaartLaag || !geselecteerdeMelding) return;
 
       kaartLaag.clearLayers();
 
-      const lat = Number(geselecteerdeMelding.latitude);
-      const lon = Number(geselecteerdeMelding.longitude);
+      const melding = geselecteerdeMelding;
+      const lat = Number(melding.latitude);
+      const lon = Number(melding.longitude);
 
-      // Marker van de melding
-      const meldingMarker = L.marker([lat, lon], {
-        icon: L.icon({
-          iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
-          shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-          iconSize: [25, 41],
-          iconAnchor: [12, 41],
-          popupAnchor: [1, -34]
-        })
-      }).addTo(kaartLaag);
+      const meldingMarker = L.marker([lat, lon]).addTo(kaartLaag);
 
       meldingMarker.bindPopup(
-        "<strong>Geselecteerde melding</strong><br>" +
-        veilig(meldingNaam(geselecteerdeMelding)) + "<br>" +
-        veilig(geselecteerdeMelding.plaats || "")
+        "<strong>Locatie melding</strong><br>" +
+        (melding.plaats || "")
       );
 
-      // Cirkel van 20 kilometer
       const cirkel = L.circle([lat, lon], {
         radius: STRAAL_KM * 1000,
         color: "#176b43",
@@ -710,83 +746,71 @@
         weight: 2
       }).addTo(kaartLaag);
 
-      // Alleen vrijwilligers binnen de straal tonen
-      vrijwilligersBinnenStraal.forEach(function(item) {
+      vrijwilligersBinnenStraal.forEach(item => {
         const v = item.vrijwilliger;
         const vLat = Number(v.latitude);
         const vLon = Number(v.longitude);
 
-        const marker = L.marker([vLat, vLon], {
-          icon: L.icon({
-            iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png",
-            shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-            iconSize: [25, 41],
-            iconAnchor: [12, 41],
-            popupAnchor: [1, -34]
-          })
-        }).addTo(kaartLaag);
+        const marker = L.marker([vLat, vLon]).addTo(kaartLaag);
 
-        const popupInhoud =
-          "<strong>" + veilig(v.naam || "Naam onbekend") + "</strong><br>" +
-          "Woonplaats: " + veilig(v.woonplaats || "Niet bekend") + "<br>" +
-          "Telefoon: " + veilig(v.telefoon || "Niet bekend") + "<br>" +
+        const popup =
+          "<strong>" + escapeHtml(v.naam || "Naam onbekend") + "</strong><br>" +
+          "Woonplaats: " + escapeHtml(v.woonplaats || "Niet bekend") + "<br>" +
+          "Telefoon: " + escapeHtml(v.telefoon || "Niet bekend") + "<br>" +
           "Afstand: " + item.afstand.toFixed(1).replace(".", ",") + " km<br>" +
-          '<button type="button" class="kaart-knop" data-vrijwilliger-id="' +
-          veilig(v.id) + '">Zet deze vrijwilliger in</button>';
+          '<button type="button" data-vrijwilliger-id="' +
+          escapeHtml(v.id) + '">Zet deze vrijwilliger in</button>';
 
-        marker.bindPopup(popupInhoud);
+        marker.bindPopup(popup);
       });
 
       const grenzen = cirkel.getBounds();
 
-      vrijwilligersBinnenStraal.forEach(function(item) {
-        const v = item.vrijwilliger;
+      vrijwilligersBinnenStraal.forEach(item => {
         grenzen.extend([
-          Number(v.latitude),
-          Number(v.longitude)
+          Number(item.vrijwilliger.latitude),
+          Number(item.vrijwilliger.longitude)
         ]);
       });
 
       kaart.fitBounds(grenzen, {
         padding: [25, 25],
-        maxZoom: 12
+        maxZoom: 13
       });
 
       $("kaartStatus").textContent =
         vrijwilligersBinnenStraal.length +
-        " vrijwilliger(s) gevonden binnen 20 km van deze melding.";
+        " vrijwilliger(s) gevonden binnen 20 km.";
     }
 
-    // ALS ER NOG GEEN MELDING GEKOZEN IS
-    function tekenLegeKaart() {
-      if (!kaart || !kaartLaag) return;
-
-      kaartLaag.clearLayers();
-      kaart.setView([52.95, 6.55], 9);
-
-      $("kaartUitleg").textContent =
-        "Kies eerst een melding. Daarna verschijnen alleen vrijwilligers binnen 20 km.";
-      $("kaartStatus").textContent = "";
-      $("vrijwilligersLijst").textContent =
-        "Kies eerst een melding om vrijwilligers te zien.";
+    function escapeHtml(waarde) {
+      return String(waarde ?? "").replace(/[&<>"']/g, teken => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[teken]);
     }
 
-    // VRIJWILLIGERS BINNEN 20 KM TONEN
-    function toonVrijwilligersBinnenStraal() {
+    // VRIJWILLIGERSLIJST MET INZETKNOP
+    function toonVrijwilligers() {
       const lijst = $("vrijwilligersLijst");
       lijst.innerHTML = "";
 
       if (vrijwilligersBinnenStraal.length === 0) {
         lijst.textContent =
-          "Er zijn geen vrijwilligers met een bekende standplaats binnen 20 km van deze melding.";
+          "Er zijn geen vrijwilligers met een bekende standplaats binnen 20 km.";
+        $("kaartStatus").textContent =
+          "Geen vrijwilligers gevonden binnen 20 km.";
         return;
       }
 
-      vrijwilligersBinnenStraal.forEach(function(item) {
+      vrijwilligersBinnenStraal.forEach(item => {
         const v = item.vrijwilliger;
 
         const blok = document.createElement("div");
-        blok.className = "item";
+        blok.className = "vrijwilliger";
 
         const titel = document.createElement("h3");
         titel.textContent = v.naam || "Naam onbekend";
@@ -799,17 +823,18 @@
             item.afstand.toFixed(1).replace(".", ",") + " km"
         ];
 
-        regels.forEach(function(regel) {
+        regels.forEach(regel => {
           const p = document.createElement("p");
           p.textContent = regel;
           blok.appendChild(p);
         });
 
         const knop = document.createElement("button");
+        knop.className = "actieknop";
         knop.type = "button";
         knop.textContent = "Zet deze vrijwilliger in";
 
-        knop.addEventListener("click", function() {
+        knop.addEventListener("click", () => {
           stuurNaarVrijwilliger(geselecteerdeMelding, v);
         });
 
@@ -818,20 +843,21 @@
       });
     }
 
-    // KAARTKNOP: VRIJWILLIGER INZETTEN
+    // KNOP IN DE KAARTPOPUP
     document.addEventListener("click", function(event) {
-      const knop = event.target.closest("[data-vrijwilliger-id]");
+      if (!event.target.closest) return;
 
+      const knop = event.target.closest("[data-vrijwilliger-id]");
       if (!knop) return;
 
       const id = knop.getAttribute("data-vrijwilliger-id");
 
-      const gevonden = vrijwilligersBinnenStraal.find(function(item) {
-        return String(item.vrijwilliger.id) === String(id);
-      });
+      const gevonden = vrijwilligersBinnenStraal.find(item =>
+        String(item.vrijwilliger.id) === String(id)
+      );
 
       if (!gevonden || !geselecteerdeMelding) {
-        alert("Kies eerst een melding en daarna een vrijwilliger.");
+        alert("Selecteer eerst een melding en een vrijwilliger.");
         return;
       }
 
@@ -841,10 +867,10 @@
       );
     });
 
-    // MELDING DOORSTUREN NAAR VRIJWILLIGER
+    // WHATSAPP NAAR VRIJWILLIGER
     function stuurNaarVrijwilliger(melding, vrijwilliger) {
-      if (!melding) {
-        alert("Er is geen melding geselecteerd.");
+      if (!melding || !vrijwilliger) {
+        alert("Melding of vrijwilliger ontbreekt.");
         return;
       }
 
@@ -854,7 +880,7 @@
         alert(
           "Het telefoonnummer van deze vrijwilliger lijkt niet geldig.\n\n" +
           "Controleer het nummer in het vrijwilligersoverzicht. " +
-          "Een Nederlands nummer mag bijvoorbeeld beginnen met 06 of 05."
+          "Gebruik bijvoorbeeld 06 12345678 of 050 1234567."
         );
         return;
       }
@@ -865,13 +891,15 @@
         melding.plaats
       ].filter(Boolean).join(" ");
 
-      const coordinator = melding.coordinator_naam || "Valwild Drenthe";
+      const coordinator =
+        melding.coordinator_naam || "Valwild Drenthe";
 
       let bericht =
         "Hallo " + (vrijwilliger.naam || "") + ",\n\n" +
         "Er is een nieuwe valwildmelding.\n\n" +
         "Melder: " + meldingNaam(melding) + "\n" +
-        "Telefoon melder: " + (meldingTelefoon(melding) || "Niet bekend") + "\n" +
+        "Telefoon melder: " +
+        (meldingTelefoon(melding) || "Niet bekend") + "\n" +
         "Locatie: " + (adres || "Niet bekend") + "\n" +
         "Opmerking: " + (melding.opmerking || "Geen opmerking") + "\n" +
         "Coördinator: " + coordinator + "\n";
@@ -887,18 +915,19 @@
       bericht += "\nWil je deze melding oppakken?";
 
       const url =
-        "https://wa.me/" +
-        telefoon +
-        "?text=" +
-        encodeURIComponent(bericht);
+        "https://wa.me/" + telefoon +
+        "?text=" + encodeURIComponent(bericht);
 
-      window.open(url, "_blank");
+      window.location.href = url;
     }
 
     // STATUS WIJZIGEN
-    async function wijzigStatus(melding) {
-      const nieuweStatus =
-        melding.status === "afgehandeld" ? "open" : "afgehandeld";
+    async function wijzigStatus(melding, nieuweStatus) {
+      const bevestiging = nieuweStatus === "afgehandeld"
+        ? "Wil je deze melding als afgehandeld markeren?"
+        : "Wil je deze melding weer open zetten?";
+
+      if (!confirm(bevestiging)) return;
 
       const { error } = await db
         .from("meldingen")
@@ -910,13 +939,22 @@
         return;
       }
 
+      if (geselecteerdeMelding &&
+          String(geselecteerdeMelding.id) === String(melding.id)) {
+        geselecteerdeMelding = null;
+      }
+
       await laadAlles();
+      toonHoofdscherm();
     }
+
+    // TERUG NAAR OPEN MELDINGEN
+    $("terugKnop").addEventListener("click", toonHoofdscherm);
+    $("terugKnopOnder").addEventListener("click", toonHoofdscherm);
 
     // NIEUWE MELDER UITNODIGEN
     $("inviteButton").addEventListener("click", function() {
-      const invoer = $("melderTelefoon").value;
-      const telefoon = telefoonNormaliseren(invoer);
+      const telefoon = telefoonNormaliseren($("melderTelefoon").value);
       const gekozen = $("ontvanger").value;
 
       if (!geldigNederlandsNummer(telefoon)) {
@@ -935,8 +973,7 @@
       const coordinatorNaam = delen[1];
 
       const meldLink =
-        MELD_URL +
-        "?coordinator=" +
+        MELD_URL + "?coordinator=" +
         encodeURIComponent(coordinatorNaam);
 
       const bericht =
@@ -948,13 +985,11 @@
         "\nValwild Drenthe";
 
       const url =
-        "https://wa.me/" +
-        telefoon +
-        "?text=" +
-        encodeURIComponent(bericht);
+        "https://wa.me/" + telefoon +
+        "?text=" + encodeURIComponent(bericht);
 
       $("inviteStatus").textContent = "WhatsApp wordt geopend.";
-      window.open(url, "_blank");
+      window.location.href = url;
     });
 
     // VERVERSEN
