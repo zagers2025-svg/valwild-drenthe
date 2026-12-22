@@ -163,10 +163,29 @@ const coordinators = {
 
 const params = new URLSearchParams(window.location.search);
 
-let coordinatorPhone = params.get("coordinator") || "31653134266";
+// De meldlink kan een telefoonnummer OF een naam bevatten.
+// Bijvoorbeeld: ?coordinator=N%20Siegers
+const coordinatorParameter = (params.get("coordinator") || "").trim();
+const coordinatorParameterNaam = coordinatorParameter
+  .toLowerCase()
+  .replace(/[^a-z0-9]/g, "");
 
+// Eerst controleren of er een telefoonnummer is meegestuurd.
+let coordinatorPhone = coordinatorParameter.replace(/\\D/g, "");
 if (!coordinators[coordinatorPhone]) {
-  coordinatorPhone = "31653134266";
+  coordinatorPhone = "";
+}
+
+// Zo niet, zoek de coördinator op basis van de naam.
+if (!coordinatorPhone) {
+  const gevondenCoordinator = Object.entries(coordinators).find(
+    ([nummer, naam]) =>
+      naam.toLowerCase().replace(/[^a-z0-9]/g, "") === coordinatorParameterNaam
+  );
+
+  coordinatorPhone = gevondenCoordinator
+    ? gevondenCoordinator[0]
+    : "31653134266";
 }
 
 const coordinatorName = coordinators[coordinatorPhone];
