@@ -108,22 +108,9 @@
       overflow-wrap: anywhere;
     }
 
-    .melding p, .vrijwilliger p {
+    .melding p {
       margin: 5px 0;
       line-height: 1.4;
-    }
-
-    .geselecteerde-melding {
-      background: #f1f8f3;
-      border: 2px solid #176b43;
-    }
-
-    .vrijwilliger {
-      border: 1px solid #dce5de;
-      border-radius: 10px;
-      padding: 13px;
-      margin: 10px 0;
-      overflow-wrap: anywhere;
     }
 
     .kaart-uitleg {
@@ -179,6 +166,17 @@
       border-left-color: #7a8a80;
     }
 
+    .leaflet-popup-content button {
+      width: 100%;
+      background: #176b43;
+      color: white;
+      border: 0;
+      border-radius: 7px;
+      padding: 11px;
+      margin-top: 9px;
+      font-size: 15px;
+    }
+
     @media (max-width: 600px) {
       main { margin-top: 10px; }
       header h1 { font-size: 20px; }
@@ -212,7 +210,7 @@
       <div id="loginStatus" class="status"></div>
     </section>
 
-    <!-- HOOFDSCHERM MET OPEN MELDINGEN -->
+    <!-- HOOFDSCHERM -->
     <section id="dashboard" class="verborgen">
 
       <section class="paneel">
@@ -280,7 +278,7 @@
       </section>
     </section>
 
-    <!-- APART SCHERM VOOR HET AFHANDELEN VAN EEN MELDING -->
+    <!-- SCHERM VOOR HET AFHANDELEN VAN EEN MELDING -->
     <section id="behandelScherm" class="verborgen">
 
       <button id="terugKnop" class="secundair" type="button">
@@ -296,22 +294,13 @@
         <h2>Vrijwilligers binnen 20 km</h2>
 
         <div class="kaart-uitleg">
-          De rode marker is de locatie van de melding.
-          De blauwe markers zijn vrijwilligers met een standplaats
-          binnen 20 kilometer.
+          <strong>Rood:</strong> locatie van de melding.<br>
+          <strong>Blauw:</strong> vrijwilligers met een standplaats binnen 20 kilometer.<br>
+          Tik op een blauwe marker om de gegevens te bekijken en de vrijwilliger in te zetten.
         </div>
 
         <div id="kaart"></div>
         <div id="kaartStatus" class="status"></div>
-      </section>
-
-      <section class="paneel">
-        <h2>Kies een vrijwilliger</h2>
-        <p class="klein">
-          Bekijk de afstand en tik op 'Zet deze vrijwilliger in'.
-          WhatsApp wordt daarna geopend met de melding ingevuld.
-        </p>
-        <div id="vrijwilligersLijst"></div>
       </section>
 
       <button id="terugKnopOnder" class="secundair" type="button">
@@ -531,7 +520,7 @@
       window.scrollTo(0, 0);
     }
 
-    // OPEN MELDINGEN EN AFGEHANDELDE MELDINGEN TONEN
+    // MELDINGEN TONEN
     function toonMeldingen() {
       const openLijst = $("meldingenLijst");
       const klaarLijst = $("afgehandeldLijst");
@@ -664,9 +653,7 @@
       $("behandelScherm").classList.remove("verborgen");
 
       toonMeldingDetails(melding);
-      toonVrijwilligers();
 
-      // De kaart pas tekenen nadat het aparte scherm zichtbaar is.
       setTimeout(() => {
         initialiseerKaart();
         tekenKaartVoorMelding();
@@ -721,6 +708,26 @@
       kaartLaag = L.layerGroup().addTo(kaart);
     }
 
+    // ROOD EN BLAUW MARKER-ICOON
+    const schaduwIcoon =
+      "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png";
+
+    const roodIcoon = L.icon({
+      iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
+      shadowUrl: schaduwIcoon,
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34]
+    });
+
+    const blauwIcoon = L.icon({
+      iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png",
+      shadowUrl: schaduwIcoon,
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34]
+    });
+
     // KAART MET MELDING EN VRIJWILLIGERS
     function tekenKaartVoorMelding() {
       if (!kaart || !kaartLaag || !geselecteerdeMelding) return;
@@ -731,11 +738,14 @@
       const lat = Number(melding.latitude);
       const lon = Number(melding.longitude);
 
-      const meldingMarker = L.marker([lat, lon]).addTo(kaartLaag);
+      // RODE MARKER VOOR DE MELDING
+      const meldingMarker = L.marker([lat, lon], {
+        icon: roodIcoon
+      }).addTo(kaartLaag);
 
       meldingMarker.bindPopup(
         "<strong>Locatie melding</strong><br>" +
-        (melding.plaats || "")
+        escapeHtml(melding.plaats || "")
       );
 
       const cirkel = L.circle([lat, lon], {
@@ -746,12 +756,15 @@
         weight: 2
       }).addTo(kaartLaag);
 
+      // BLAUWE MARKERS VOOR VRIJWILLIGERS
       vrijwilligersBinnenStraal.forEach(item => {
         const v = item.vrijwilliger;
         const vLat = Number(v.latitude);
         const vLon = Number(v.longitude);
 
-        const marker = L.marker([vLat, vLon]).addTo(kaartLaag);
+        const marker = L.marker([vLat, vLon], {
+          icon: blauwIcoon
+        }).addTo(kaartLaag);
 
         const popup =
           "<strong>" + escapeHtml(v.naam || "Naam onbekend") + "</strong><br>" +
@@ -791,56 +804,6 @@
         '"': "&quot;",
         "'": "&#039;"
       })[teken]);
-    }
-
-    // VRIJWILLIGERSLIJST MET INZETKNOP
-    function toonVrijwilligers() {
-      const lijst = $("vrijwilligersLijst");
-      lijst.innerHTML = "";
-
-      if (vrijwilligersBinnenStraal.length === 0) {
-        lijst.textContent =
-          "Er zijn geen vrijwilligers met een bekende standplaats binnen 20 km.";
-        $("kaartStatus").textContent =
-          "Geen vrijwilligers gevonden binnen 20 km.";
-        return;
-      }
-
-      vrijwilligersBinnenStraal.forEach(item => {
-        const v = item.vrijwilliger;
-
-        const blok = document.createElement("div");
-        blok.className = "vrijwilliger";
-
-        const titel = document.createElement("h3");
-        titel.textContent = v.naam || "Naam onbekend";
-        blok.appendChild(titel);
-
-        const regels = [
-          "Woonplaats: " + (v.woonplaats || "Niet ingevuld"),
-          "Telefoon: " + (v.telefoon || "Niet ingevuld"),
-          "Afstand tot melding: " +
-            item.afstand.toFixed(1).replace(".", ",") + " km"
-        ];
-
-        regels.forEach(regel => {
-          const p = document.createElement("p");
-          p.textContent = regel;
-          blok.appendChild(p);
-        });
-
-        const knop = document.createElement("button");
-        knop.className = "actieknop";
-        knop.type = "button";
-        knop.textContent = "Zet deze vrijwilliger in";
-
-        knop.addEventListener("click", () => {
-          stuurNaarVrijwilliger(geselecteerdeMelding, v);
-        });
-
-        blok.appendChild(knop);
-        lijst.appendChild(blok);
-      });
     }
 
     // KNOP IN DE KAARTPOPUP
