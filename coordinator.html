@@ -177,6 +177,16 @@
       font-size: 15px;
     }
 
+    /* Eigen rode marker voor de meldingslocatie */
+    .melding-marker {
+      width: 25px;
+      height: 25px;
+      background: #d71920;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 1px 6px #555;
+    }
+
     @media (max-width: 600px) {
       main { margin-top: 10px; }
       header h1 { font-size: 20px; }
@@ -708,17 +718,9 @@
       kaartLaag = L.layerGroup().addTo(kaart);
     }
 
-    // ROOD EN BLAUW MARKER-ICOON
+    // BLAUW ICOON VOOR VRIJWILLIGERS
     const schaduwIcoon =
       "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png";
-
-    const roodIcoon = L.icon({
-      iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
-      shadowUrl: schaduwIcoon,
-      iconSize: [25, 41],
-      iconAnchor: [12, 41],
-      popupAnchor: [1, -34]
-    });
 
     const blauwIcoon = L.icon({
       iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png",
@@ -726,6 +728,15 @@
       iconSize: [25, 41],
       iconAnchor: [12, 41],
       popupAnchor: [1, -34]
+    });
+
+    // EIGEN ROOD ICOON VOOR DE MELDING
+    const roodEigenIcoon = L.divIcon({
+      className: "",
+      html: '<div class="melding-marker"></div>',
+      iconSize: [25, 25],
+      iconAnchor: [12, 12],
+      popupAnchor: [0, -12]
     });
 
     // KAART MET MELDING EN VRIJWILLIGERS
@@ -740,7 +751,7 @@
 
       // RODE MARKER VOOR DE MELDING
       const meldingMarker = L.marker([lat, lon], {
-        icon: roodIcoon
+        icon: roodEigenIcoon
       }).addTo(kaartLaag);
 
       meldingMarker.bindPopup(
