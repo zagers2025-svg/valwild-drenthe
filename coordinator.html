@@ -4,37 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Valwild Drenthe - Coördinator</title>
-
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <style>
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f1f5f2;
       color: #203027;
     }
-
     header {
       background: #174b35;
       color: white;
       padding: 17px;
       text-align: center;
     }
-
-    header h1 {
-      margin: 0;
-      font-size: 22px;
-    }
-
+    header h1 { margin: 0; font-size: 22px; }
     main {
       max-width: 900px;
       margin: 14px auto;
       padding: 0 12px;
     }
-
     .paneel {
       background: white;
       border-radius: 12px;
@@ -42,18 +33,15 @@
       margin-bottom: 14px;
       box-shadow: 0 2px 8px #00000012;
     }
-
     h2 {
       margin-top: 0;
       color: #174b35;
       font-size: 20px;
     }
-
     h3 {
       color: #174b35;
       margin: 0 0 8px;
     }
-
     input, select, button {
       width: 100%;
       padding: 13px;
@@ -61,7 +49,6 @@
       border-radius: 8px;
       font-size: 16px;
     }
-
     button {
       border: 0;
       background: #176b43;
@@ -70,35 +57,26 @@
       cursor: pointer;
       margin-top: 9px;
     }
-
-    button:disabled {
-      opacity: 0.6;
-    }
-
+    button:disabled { opacity: 0.6; }
     button.secundair { background: #52665a; }
     button.rood { background: #a83232; }
     button.blauw { background: #245c9a; }
-
     label {
       display: block;
       font-weight: bold;
       margin: 12px 0 5px;
     }
-
     .verborgen { display: none !important; }
-
     .status {
       margin-top: 10px;
       font-size: 14px;
       line-height: 1.5;
     }
-
     .klein {
       color: #64736a;
       font-size: 13px;
       line-height: 1.5;
     }
-
     .melding {
       border: 1px solid #dce5de;
       border-left: 5px solid #c64a40;
@@ -107,12 +85,10 @@
       margin: 12px 0;
       overflow-wrap: anywhere;
     }
-
     .melding p {
       margin: 5px 0;
       line-height: 1.4;
     }
-
     .kaart-uitleg {
       background: #edf4ef;
       border-radius: 8px;
@@ -120,7 +96,6 @@
       margin: 10px 0;
       line-height: 1.5;
     }
-
     #kaart {
       width: 100%;
       height: 52vh;
@@ -129,43 +104,34 @@
       margin-top: 10px;
       background: #e5e5e5;
     }
-
     .statistieken {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 9px;
       margin-bottom: 14px;
     }
-
     .statistiek {
       background: #e4efe8;
       border-radius: 10px;
       padding: 12px;
       text-align: center;
     }
-
     .statistiek strong {
       display: block;
       font-size: 23px;
       color: #174b35;
     }
-
     .actieknop {
       font-size: 17px;
       padding: 15px;
     }
-
     details summary {
       color: #174b35;
       font-weight: bold;
       cursor: pointer;
       padding: 5px 0;
     }
-
-    .afgehandeld {
-      border-left-color: #7a8a80;
-    }
-
+    .afgehandeld { border-left-color: #7a8a80; }
     .leaflet-popup-content button {
       width: 100%;
       background: #176b43;
@@ -176,8 +142,6 @@
       margin-top: 9px;
       font-size: 15px;
     }
-
-    /* Eigen rode marker voor de meldingslocatie */
     .melding-marker {
       width: 25px;
       height: 25px;
@@ -186,7 +150,6 @@
       border-radius: 50%;
       box-shadow: 0 1px 6px #555;
     }
-
     @media (max-width: 600px) {
       main { margin-top: 10px; }
       header h1 { font-size: 20px; }
@@ -202,33 +165,24 @@
   </header>
 
   <main>
-    <!-- INLOGGEN -->
     <section id="loginPanel" class="paneel">
       <h2>Inloggen</h2>
-
       <form id="loginForm">
         <label for="email">E-mailadres</label>
         <input id="email" type="email"
           value="zagers2025@gmail.com" required>
-
         <label for="password">Wachtwoord</label>
         <input id="password" type="password" required>
-
         <button id="loginButton" type="submit">Inloggen</button>
       </form>
-
       <div id="loginStatus" class="status"></div>
     </section>
 
-    <!-- HOOFDSCHERM -->
     <section id="dashboard" class="verborgen">
-
       <section class="paneel">
         Ingelogd als: <strong id="accountEmail"></strong>
-
         <button id="refreshButton" type="button">Verversen</button>
         <button id="logoutButton" class="rood" type="button">Uitloggen</button>
-
         <div id="dashboardStatus" class="status"></div>
       </section>
 
@@ -244,25 +198,26 @@
       </div>
 
       <section class="paneel">
-        <h2>Open meldingen</h2>
-        <p class="klein">
-          Kies een melding om de kaart en de vrijwilligers in de buurt te bekijken.
-        </p>
+        <h2>Openstaande meldingen</h2>
+        <p class="klein">Nieuwe meldingen die nog opgepakt moeten worden.</p>
         <div id="meldingenLijst">Meldingen worden geladen...</div>
+      </section>
+
+      <section class="paneel">
+        <h2>In behandeling</h2>
+        <p class="klein">Meldingen waaraan momenteel wordt gewerkt.</p>
+        <div id="inBehandelingLijst">Meldingen worden geladen...</div>
       </section>
 
       <section class="paneel">
         <details>
           <summary>Nieuwe melder uitnodigen via WhatsApp</summary>
-
           <p class="klein">
             Stuur iemand een link waarmee diegene een nieuwe melding kan doorgeven.
           </p>
-
           <label for="melderTelefoon">Telefoonnummer melder</label>
           <input id="melderTelefoon" type="tel"
             placeholder="Bijvoorbeeld 06 12345678">
-
           <label for="ontvanger">Welke coördinator ontvangt de melding?</label>
           <select id="ontvanger">
             <option value="">Kies een coördinator</option>
@@ -271,11 +226,9 @@
             <option value="31646434208|H. Jeuring">H. Jeuring</option>
             <option value="31653134266|J. Zagers">J. Zagers</option>
           </select>
-
           <button id="inviteButton" type="button">
             Verstuur meldlink via WhatsApp
           </button>
-
           <div id="inviteStatus" class="status"></div>
         </details>
       </section>
@@ -288,33 +241,26 @@
       </section>
     </section>
 
-    <!-- SCHERM VOOR HET AFHANDELEN VAN EEN MELDING -->
     <section id="behandelScherm" class="verborgen">
-
       <button id="terugKnop" class="secundair" type="button">
-        ← Terug naar alle open meldingen
+        ← Terug naar meldingen
       </button>
-
       <section class="paneel">
         <h2>Geselecteerde melding</h2>
         <div id="meldingDetails"></div>
       </section>
-
       <section class="paneel">
         <h2>Vrijwilligers binnen 20 km</h2>
-
         <div class="kaart-uitleg">
           <strong>Rood:</strong> locatie van de melding.<br>
           <strong>Blauw:</strong> vrijwilligers met een standplaats binnen 20 kilometer.<br>
           Tik op een blauwe marker om de gegevens te bekijken en de vrijwilliger in te zetten.
         </div>
-
         <div id="kaart"></div>
         <div id="kaartStatus" class="status"></div>
       </section>
-
       <button id="terugKnopOnder" class="secundair" type="button">
-        ← Terug naar alle open meldingen
+        ← Terug naar meldingen
       </button>
     </section>
   </main>
@@ -394,7 +340,6 @@
     function afstandInKm(lat1, lon1, lat2, lon2) {
       const aardeKm = 6371;
       const rad = graden => graden * Math.PI / 180;
-
       const verschilLat = rad(lat2 - lat1);
       const verschilLon = rad(lon2 - lon1);
 
@@ -408,14 +353,26 @@
         Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function isAfgehandeld(melding) {
-      return String(melding.status || "").toLowerCase() === "afgehandeld";
+    function statusVan(melding) {
+      const status = String(melding.status || "open")
+        .trim()
+        .toLowerCase();
+
+      if (status === "afgehandeld") return "afgehandeld";
+      if (status === "in behandeling" ||
+          status === "in_behandeling" ||
+          status === "in-behandeling") {
+        return "in_behandeling";
+      }
+      return "open";
     }
 
-    // INLOGGEN
+    function isAfgehandeld(melding) {
+      return statusVan(melding) === "afgehandeld";
+    }
+
     $("loginForm").addEventListener("submit", async function(event) {
       event.preventDefault();
-
       $("loginStatus").textContent = "Bezig met inloggen...";
       $("loginButton").disabled = true;
 
@@ -438,7 +395,6 @@
 
     async function controleerInlog() {
       const { data } = await db.auth.getSession();
-
       if (data.session && data.session.user) {
         await toonDashboard(data.session.user);
       }
@@ -448,9 +404,7 @@
       $("loginPanel").classList.add("verborgen");
       $("behandelScherm").classList.add("verborgen");
       $("dashboard").classList.remove("verborgen");
-
       $("accountEmail").textContent = user.email || "";
-
       await laadAlles();
     }
 
@@ -459,7 +413,6 @@
       location.reload();
     });
 
-    // GEGEVENS OPHALEN
     async function laadAlles() {
       $("dashboardStatus").textContent = "Gegevens worden opgehaald...";
 
@@ -471,7 +424,6 @@
         db.from("meldingen")
           .select("*")
           .order("created_at", { ascending: false }),
-
         db.from("vrijwilligers")
           .select("*")
           .order("naam", { ascending: true })
@@ -498,7 +450,7 @@
       vrijwilligers = vrijwilligerResultaat.data || [];
 
       $("aantalOpen").textContent =
-        meldingen.filter(m => !isAfgehandeld(m)).length;
+        meldingen.filter(m => statusVan(m) === "open").length;
 
       $("aantalVrijwilligers").textContent = vrijwilligers.length;
 
@@ -520,8 +472,6 @@
         }
       }
     }
-
-    // HOOFDSCHERM TONEN
     function toonHoofdscherm() {
       geselecteerdeMelding = null;
       $("behandelScherm").classList.add("verborgen");
@@ -530,23 +480,33 @@
       window.scrollTo(0, 0);
     }
 
-    // MELDINGEN TONEN
     function toonMeldingen() {
       const openLijst = $("meldingenLijst");
+      const bezigLijst = $("inBehandelingLijst");
       const klaarLijst = $("afgehandeldLijst");
 
       openLijst.innerHTML = "";
+      bezigLijst.innerHTML = "";
       klaarLijst.innerHTML = "";
 
-      const openMeldingen = meldingen.filter(m => !isAfgehandeld(m));
-      const klaarMeldingen = meldingen.filter(m => isAfgehandeld(m));
+      const openMeldingen = meldingen.filter(m => statusVan(m) === "open");
+      const bezigMeldingen = meldingen.filter(m => statusVan(m) === "in_behandeling");
+      const klaarMeldingen = meldingen.filter(m => statusVan(m) === "afgehandeld");
 
       if (openMeldingen.length === 0) {
-        openLijst.textContent = "Er zijn momenteel geen open meldingen.";
+        openLijst.textContent = "Er zijn momenteel geen openstaande meldingen.";
       }
 
       openMeldingen.forEach(melding => {
-        openLijst.appendChild(maakMeldingKaart(melding, false));
+        openLijst.appendChild(maakMeldingKaart(melding, "open"));
+      });
+
+      if (bezigMeldingen.length === 0) {
+        bezigLijst.textContent = "Er zijn momenteel geen meldingen in behandeling.";
+      }
+
+      bezigMeldingen.forEach(melding => {
+        bezigLijst.appendChild(maakMeldingKaart(melding, "in_behandeling"));
       });
 
       if (klaarMeldingen.length === 0) {
@@ -554,11 +514,11 @@
       }
 
       klaarMeldingen.forEach(melding => {
-        klaarLijst.appendChild(maakMeldingKaart(melding, true));
+        klaarLijst.appendChild(maakMeldingKaart(melding, "afgehandeld"));
       });
     }
 
-    function maakMeldingKaart(melding, afgehandeld) {
+    function maakMeldingKaart(melding, status) {
       const adres = [
         melding.straat,
         melding.huisnummer,
@@ -567,11 +527,18 @@
 
       const item = document.createElement("div");
       item.className = "melding" +
-        (afgehandeld ? " afgehandeld" : "");
+        (status === "afgehandeld" ? " afgehandeld" : "");
 
       const titel = document.createElement("h3");
       titel.textContent = meldingNaam(melding);
       item.appendChild(titel);
+
+      const statusRegel = document.createElement("p");
+      const statusLabel = status === "in_behandeling"
+        ? "In behandeling"
+        : status === "afgehandeld" ? "Afgehandeld" : "Openstaand";
+      statusRegel.textContent = "Status: " + statusLabel;
+      item.appendChild(statusRegel);
 
       const regels = [
         "Datum: " + datumWeergeven(melding.created_at),
@@ -587,45 +554,58 @@
         item.appendChild(p);
       });
 
-      if (!afgehandeld) {
+      if (status !== "afgehandeld") {
         const kiesKnop = document.createElement("button");
         kiesKnop.className = "actieknop";
         kiesKnop.type = "button";
         kiesKnop.textContent = "Bekijk melding en kies vrijwilliger";
-
         kiesKnop.addEventListener("click", () => {
           openBehandelScherm(melding);
         });
-
         item.appendChild(kiesKnop);
+
+        if (status === "open") {
+          const bezigKnop = document.createElement("button");
+          bezigKnop.className = "blauw";
+          bezigKnop.type = "button";
+          bezigKnop.textContent = "Zet op in behandeling";
+          bezigKnop.addEventListener("click", () => {
+            wijzigStatus(melding, "in_behandeling");
+          });
+          item.appendChild(bezigKnop);
+        } else {
+          const terugOpenKnop = document.createElement("button");
+          terugOpenKnop.className = "secundair";
+          terugOpenKnop.type = "button";
+          terugOpenKnop.textContent = "Zet terug op openstaand";
+          terugOpenKnop.addEventListener("click", () => {
+            wijzigStatus(melding, "open");
+          });
+          item.appendChild(terugOpenKnop);
+        }
 
         const klaarKnop = document.createElement("button");
         klaarKnop.className = "secundair";
         klaarKnop.type = "button";
         klaarKnop.textContent = "Markeer als afgehandeld";
-
         klaarKnop.addEventListener("click", () => {
           wijzigStatus(melding, "afgehandeld");
         });
-
         item.appendChild(klaarKnop);
       } else {
         const terugKnop = document.createElement("button");
         terugKnop.className = "secundair";
         terugKnop.type = "button";
-        terugKnop.textContent = "Zet terug op open";
-
+        terugKnop.textContent = "Zet terug op openstaand";
         terugKnop.addEventListener("click", () => {
           wijzigStatus(melding, "open");
         });
-
         item.appendChild(terugKnop);
       }
 
       return item;
     }
 
-    // APART BEHANDELSCHERM OPENEN
     function openBehandelScherm(melding) {
       const lat = Number(melding.latitude);
       const lon = Number(melding.longitude);
@@ -702,7 +682,6 @@
       });
     }
 
-    // KAART INITIALISEREN
     function initialiseerKaart() {
       if (kaart) {
         kaart.invalidateSize();
@@ -718,7 +697,6 @@
       kaartLaag = L.layerGroup().addTo(kaart);
     }
 
-    // BLAUW ICOON VOOR VRIJWILLIGERS
     const schaduwIcoon =
       "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png";
 
@@ -730,7 +708,6 @@
       popupAnchor: [1, -34]
     });
 
-    // EIGEN ROOD ICOON VOOR DE MELDING
     const roodEigenIcoon = L.divIcon({
       className: "",
       html: '<div class="melding-marker"></div>',
@@ -739,7 +716,6 @@
       popupAnchor: [0, -12]
     });
 
-    // KAART MET MELDING EN VRIJWILLIGERS
     function tekenKaartVoorMelding() {
       if (!kaart || !kaartLaag || !geselecteerdeMelding) return;
 
@@ -749,7 +725,6 @@
       const lat = Number(melding.latitude);
       const lon = Number(melding.longitude);
 
-      // RODE MARKER VOOR DE MELDING
       const meldingMarker = L.marker([lat, lon], {
         icon: roodEigenIcoon
       }).addTo(kaartLaag);
@@ -767,7 +742,6 @@
         weight: 2
       }).addTo(kaartLaag);
 
-      // BLAUWE MARKERS VOOR VRIJWILLIGERS
       vrijwilligersBinnenStraal.forEach(item => {
         const v = item.vrijwilliger;
         const vLat = Number(v.latitude);
@@ -816,8 +790,6 @@
         "'": "&#039;"
       })[teken]);
     }
-
-    // KNOP IN DE KAARTPOPUP
     document.addEventListener("click", function(event) {
       if (!event.target.closest) return;
 
@@ -841,7 +813,6 @@
       );
     });
 
-    // WHATSAPP NAAR VRIJWILLIGER
     function stuurNaarVrijwilliger(melding, vrijwilliger) {
       if (!melding || !vrijwilliger) {
         alert("Melding of vrijwilliger ontbreekt.");
@@ -895,11 +866,16 @@
       window.location.href = url;
     }
 
-    // STATUS WIJZIGEN
     async function wijzigStatus(melding, nieuweStatus) {
-      const bevestiging = nieuweStatus === "afgehandeld"
-        ? "Wil je deze melding als afgehandeld markeren?"
-        : "Wil je deze melding weer open zetten?";
+      const statusTeksten = {
+        open: "openstaand",
+        in_behandeling: "in behandeling",
+        afgehandeld: "afgehandeld"
+      };
+
+      const bevestiging =
+        "Wil je deze melding wijzigen naar: " +
+        statusTeksten[nieuweStatus] + "?";
 
       if (!confirm(bevestiging)) return;
 
@@ -922,11 +898,9 @@
       toonHoofdscherm();
     }
 
-    // TERUG NAAR OPEN MELDINGEN
     $("terugKnop").addEventListener("click", toonHoofdscherm);
     $("terugKnopOnder").addEventListener("click", toonHoofdscherm);
 
-    // NIEUWE MELDER UITNODIGEN
     $("inviteButton").addEventListener("click", function() {
       const telefoon = telefoonNormaliseren($("melderTelefoon").value);
       const gekozen = $("ontvanger").value;
@@ -966,10 +940,8 @@
       window.location.href = url;
     });
 
-    // VERVERSEN
     $("refreshButton").addEventListener("click", laadAlles);
 
-    // START
     controleerInlog();
   </script>
 </body>
