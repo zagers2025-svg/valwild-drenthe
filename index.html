@@ -97,6 +97,10 @@
   <label for="melder">Naam melder</label>
   <input id="melder" type="text" placeholder="Uw naam">
 
+  <label for="melderTelefoon">Uw mobiele telefoonnummer</label>
+  <input id="melderTelefoon" type="tel"
+         placeholder="Bijvoorbeeld 06-12345678">
+
   <label>Hoe wilt u de locatie bepalen?</label>
 
   <button type="button" id="gpsButton" class="secondary">
@@ -147,7 +151,6 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-// Links
 const COORDINATOR_LINK =
   "https://zagers2025-svg.github.io/valwild-drenthe/coordinator.html";
 
@@ -158,7 +161,6 @@ const coordinators = {
   "31653134266": "J. Zagers"
 };
 
-// Uitnodigingsgegevens ophalen
 const params = new URLSearchParams(window.location.search);
 
 let coordinatorPhone = params.get("coordinator") || "31653134266";
@@ -169,29 +171,65 @@ if (!coordinators[coordinatorPhone]) {
 
 const coordinatorName = coordinators[coordinatorPhone];
 
-const melderTelefoon = String(
-  params.get("melder") || ""
-).replace(/\D/g, "");
+function normaliseerTelefoon(nummer) {
+  let n = String(nummer || "").replace(/\D/g, "");
 
-function geldigMelderNummer(nummer) {
-  return /^316[0-9]{8}$/.test(nummer);
+  if (n.startsWith("0031")) n = n.substring(2);
+  if (n.startsWith("0")) n = "31" + n.substring(1);
+
+  return n;
 }
 
-const uitnodigingGeldig = geldigMelderNummer(melderTelefoon);
+const telefoonUitLink = normaliseerTelefoon(params.get("melder") || "");
+
+if (telefoonUitLink) {
+  document.getElementById("melderTelefoon").value =
+    telefoonUitLink.startsWith("31")
+      ? "0" + telefoonUitLink.substring(2)
+      : telefoonUitLink;
+}
 
 let latitude = null;
 let longitude = null;
 let gekozenAdres = "";
+let gekozenStraat = "";
+let gekozenHuisnummer = "";
+let gekozenPlaats = "";
+let locatieBron = "";
 
 const statusElement = document.getElementById("status");
 const verstuurButton = document.getElementById("verstuurButton");
 
-if (!uitnodigingGeldig) {
-  statusElement.textContent =
-    "Deze meldlink is niet geldig of bevat geen telefoonnummer. " +
-    "Neem contact op met de coördinator voor een nieuwe uitnodiging.";
+function adresgegevens(adres) {
+  if (!adres) return {
+    straat: "",
+    huisnummer: "",
+    plaats: ""
+  };
 
-  verstuurButton.disabled = true;
+  const straat =
+    adres.road ||
+    adres.pedestrian ||
+    adres.residential ||
+    adres.path ||
+    adres.footway ||
+    adres.cycleway ||
+    adres.street ||
+    "";
+
+  const plaats =
+    adres.city ||
+    adres.town ||
+    adres.village ||
+    adres.municipality ||
+    adres.hamlet ||
+    "";
+
+  return {
+    straat: straat,
+    huisnummer: adres.house_number || "",
+    plaats: plaats
+  };
 }
 
 // Kaart
@@ -205,10 +243,17 @@ const marker = L.marker([52.85, 6.55], {
   draggable: true
 }).addTo(map);
 
-function toonLocatie(lat, lon, omschrijving) {
+function toonLocatie(lat, lon, omschrijving, bron, adres) {
   latitude = lat;
   longitude = lon;
   gekozenAdres = omschrijving || "Handmatig gekozen locatie";
+  locatieBron = bron || "handmatig";
+
+  const gegevens = adresgegevens(adres);
+
+  gekozenStraat = gegevens.straat;
+  gekozenHuisnummer = gegevens.huisnummer;
+  gekozenPlaats = gegevens.plaats;
 
   marker.setLatLng([lat, lon]);
   map.setView([lat, lon], 15);
@@ -218,19 +263,24 @@ function toonLocatie(lat, lon, omschrijving) {
     " (" + lat.toFixed(6) + ", " + lon.toFixed(6) + ")";
 }
 
-async function reverseGeocode(lat, lon) {
-  toonLocatie(lat, lon, "Locatie op kaart gekozen");
+async function reverseGeocode(lat, lon, bron) {
+  toonLocatie(lat, lon, "Locatie op kaart gekozen", bron, null);
 
   try {
     const url =
-      "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
+      "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=" +
       lat + "&lon=" + lon;
 
-    const response = await fetch(url);
+    const response = await fetch(url, {
+      headers: { "Accept-Language": "nl" }
+    });
+
+    if (!response.ok) throw new Error("Adres niet gevonden");
+
     const data = await response.json();
 
     if (data && data.display_name) {
-      toonLocatie(lat, lon, data.display_name);
+      toonLocatie(lat, lon, data.display_name, bron, data.address);
     }
   } catch (error) {
     console.log("Adres ophalen niet gelukt", error);
@@ -240,12 +290,12 @@ async function reverseGeocode(lat, lon) {
 // Marker verslepen
 marker.on("dragend", async function () {
   const positie = marker.getLatLng();
-  await reverseGeocode(positie.lat, positie.lng);
+  await reverseGeocode(positie.lat, positie.lng, "kaart");
 });
 
 // Op kaart klikken
 map.on("click", async function (event) {
-  await reverseGeocode(event.latlng.lat, event.latlng.lng);
+  await reverseGeocode(event.latlng.lat, event.latlng.lng, "kaart");
 });
 
 // GPS
@@ -262,7 +312,8 @@ document.getElementById("gpsButton").addEventListener("click", function () {
     async function (position) {
       await reverseGeocode(
         position.coords.latitude,
-        position.coords.longitude
+        position.coords.longitude,
+        "GPS"
       );
 
       statusElement.textContent =
@@ -304,7 +355,7 @@ async function zoekAdres() {
 
   try {
     const url =
-      "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=nl&q=" +
+      "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=nl&q=" +
       encodeURIComponent(invoer + ", Drenthe, Nederland");
 
     const response = await fetch(url, {
@@ -331,7 +382,14 @@ async function zoekAdres() {
       throw new Error("De gevonden locatie is ongeldig.");
     }
 
-    toonLocatie(lat, lon, resultaat.display_name);
+    toonLocatie(
+      lat,
+      lon,
+      resultaat.display_name,
+      "adres zoeken",
+      resultaat.address
+    );
+
     statusElement.textContent =
       "Locatie gevonden. Controleer de marker op de kaart.";
 
@@ -346,18 +404,21 @@ async function zoekAdres() {
 verstuurButton.addEventListener("click", verstuurMelding);
 
 async function verstuurMelding() {
-  if (!uitnodigingGeldig) {
-    statusElement.textContent =
-      "Geen geldig telefoonnummer in de uitnodigingslink. " +
-      "Vraag de coördinator om een nieuwe link.";
-    return;
-  }
-
   const melder = document.getElementById("melder").value.trim();
+  const telefoonInvoer =
+    document.getElementById("melderTelefoon").value.trim();
+
+  const melderTelefoon = normaliseerTelefoon(telefoonInvoer);
   const opmerking = document.getElementById("opmerking").value.trim();
 
   if (!melder) {
     statusElement.textContent = "Vul uw naam in.";
+    return;
+  }
+
+  if (!/^316[0-9]{8}$/.test(melderTelefoon)) {
+    statusElement.textContent =
+      "Vul een geldig Nederlands mobiel telefoonnummer in.";
     return;
   }
 
@@ -373,13 +434,20 @@ async function verstuurMelding() {
   const mapsLink =
     "https://www.google.com/maps?q=" + latitude + "," + longitude;
 
+  // Deze kolomnamen komen overeen met de Supabase-tabel.
   const melding = {
-    melder: melder,
-    telefoon: melderTelefoon,
+    coordinator_nummer: coordinatorPhone,
+    coordinator_naam: coordinatorName,
+    melder_naam: melder,
+    melder_telefoon: melderTelefoon,
+    straat: gekozenStraat || null,
+    huisnummer: gekozenHuisnummer || null,
+    plaats: gekozenPlaats || null,
+    locatie_bron: locatieBron || "handmatig",
     latitude: latitude,
     longitude: longitude,
-    locatie: gekozenAdres,
-    opmerking: opmerking
+    opmerking: opmerking || null,
+    status: "open"
   };
 
   let opgeslagen = false;
@@ -396,8 +464,11 @@ async function verstuurMelding() {
   } catch (error) {
     console.error("Opslaan mislukt:", error);
 
+    const foutmelding = error.message || "Onbekende databasefout";
+
     const doorgaan = confirm(
       "De melding kon niet in de database worden opgeslagen.\n\n" +
+      "Fout: " + foutmelding + "\n\n" +
       "Wilt u de melding toch via WhatsApp versturen?"
     );
 
@@ -412,6 +483,9 @@ async function verstuurMelding() {
     "MELDING VALWILD DRENTHE\n\n" +
     "Melder: " + melder + "\n" +
     "Telefoon: " + melderTelefoon + "\n" +
+    "Straat: " + (gekozenStraat || "Niet bekend") + "\n" +
+    "Huisnummer: " + (gekozenHuisnummer || "Niet bekend") + "\n" +
+    "Plaats: " + (gekozenPlaats || "Niet bekend") + "\n" +
     "Locatie: " + gekozenAdres + "\n" +
     "Coördinaten: " + latitude.toFixed(6) + ", " +
     longitude.toFixed(6) + "\n" +
