@@ -1,3 +1,33 @@
+
+Vervolg op je eerdere chat
+Ik neem dit als uitgangspunt voor de definitieve versie. De vaste standplaats blijft dus ongewijzigd totdat die opnieuw wordt aangepast.
+Helemaal goed. Dit wordt een vast uitgangspunt voor de definitieve versie:
+
+Vaste standplaats vrijwilliger
+
+De vrijwilliger bepaalt de standplaats bij de registratie via GPS of de kaart.
+
+Deze locatie wordt opgeslagen in Supabase.
+
+De locatie verandert niet automatisch en wordt niet live gevolgd.
+
+Een wijziging kan later eventueel door een coördinator worden uitgevoerd.
+
+Zo houden we de registratie eenvoudig en voorkomen we dat de standplaats ongemerkt verandert.
+
+prima
+Prima! Dan houden we deze afspraken aan bij het maken van de definitieve versie van Valwild Drenthe. We gaan stap voor stap verder.
+
+ga je gang
+Goed, we gaan beginnen met de definitieve versie. We doen het rustig, één bestand tegelijk, zodat we niets door elkaar halen.
+
+We beginnen met vrijwilliger.html. De registratie blijft zoals afgesproken: naam, woonplaats, telefoonnummer en de vaste standplaats via GPS of de kaart. De standplaats wordt opgeslagen en verandert daarna niet vanzelf.
+
+Ik maak de marker ook echt groen, zodat duidelijk is welke plek de vrijwilliger heeft gekozen.
+
+Vervang de volledige inhoud van vrijwilliger.html op GitHub door deze code:
+
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -53,6 +83,10 @@ button {
 button.secondary {
   background: #53665a;
 }
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 #kaart {
   height: 350px;
   border-radius: 8px;
@@ -68,6 +102,14 @@ button.secondary {
   border-radius: 6px;
   margin-top: 12px;
   white-space: pre-wrap;
+}
+.groene-marker {
+  background: #249b45;
+  border: 3px solid white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 1px 5px #333;
 }
 </style>
 </head>
@@ -128,7 +170,7 @@ const db = window.supabase.createClient(
 let latitude = null;
 let longitude = null;
 let marker = null;
-let opgeslagen = false;
+let registratieBezig = false;
 
 const statusVeld = document.getElementById("status");
 
@@ -137,6 +179,13 @@ const kaart = L.map("kaart").setView([52.85, 6.55], 9);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: "&copy; OpenStreetMap"
 }).addTo(kaart);
+
+const groeneIcoon = L.divIcon({
+  className: "",
+  html: '<div class="groene-marker"></div>',
+  iconSize: [26, 26],
+  iconAnchor: [13, 13]
+});
 
 function toonStatus(tekst, fout = false) {
   statusVeld.textContent = tekst;
@@ -151,19 +200,25 @@ function zetLocatie(lat, lng) {
     marker.setLatLng([lat, lng]);
   } else {
     marker = L.marker([lat, lng], {
-      draggable: true
+      draggable: true,
+      icon: groeneIcoon
     }).addTo(kaart);
 
     marker.on("dragend", function() {
       const positie = marker.getLatLng();
       latitude = positie.lat;
       longitude = positie.lng;
-      toonStatus("Vaste standplaats aangepast. Controleer de locatie.");
+
+      toonStatus(
+        "Vaste standplaats aangepast. Controleer de groene marker."
+      );
     });
   }
 
   kaart.setView([lat, lng], 14);
-  toonStatus("Vaste standplaats ingesteld. Controleer de groene marker.");
+  toonStatus(
+    "Vaste standplaats ingesteld. Controleer de groene marker."
+  );
 }
 
 document.getElementById("gpsKnop").addEventListener("click", function() {
@@ -181,7 +236,7 @@ document.getElementById("gpsKnop").addEventListener("click", function() {
         positie.coords.longitude
       );
     },
-    fout => {
+    () => {
       toonStatus(
         "GPS kon niet worden bepaald. Controleer uw locatie-instellingen.",
         true
@@ -208,6 +263,8 @@ function normaliseerTelefoon(nummer) {
 }
 
 async function registreer() {
+  if (registratieBezig) return;
+
   const naam = document.getElementById("naam").value.trim();
   const woonplaats = document.getElementById("woonplaats").value.trim();
   const telefoonInvoer = document.getElementById("telefoon").value.trim();
@@ -225,44 +282,57 @@ async function registreer() {
   }
 
   if (latitude === null || longitude === null) {
-    toonStatus("Bepaal eerst uw vaste standplaats met GPS of via de kaart.", true);
+    toonStatus(
+      "Bepaal eerst uw vaste standplaats met GPS of via de kaart.",
+      true
+    );
     return;
   }
 
   const knop = document.getElementById("opslaanKnop");
+  const gpsKnop = document.getElementById("gpsKnop");
+
+  registratieBezig = true;
   knop.disabled = true;
+  gpsKnop.disabled = true;
   knop.textContent = "Registratie wordt opgeslagen...";
 
-  const { error } = await db
-    .from("vrijwilligers")
-    .insert([{
-      naam: naam,
-      woonplaats: woonplaats,
-      telefoon: telefoon,
-      latitude: latitude,
-      longitude: longitude
-    }]);
+  try {
+    const { error } = await db
+      .from("vrijwilligers")
+      .insert([{
+        naam: naam,
+        woonplaats: woonplaats,
+        telefoon: telefoon,
+        latitude: latitude,
+        longitude: longitude
+      }]);
 
-  if (error) {
+    if (error) {
+      throw error;
+    }
+
+    toonStatus(
+      "Uw registratie is succesvol opgeslagen. Bedankt voor uw inzet!"
+    );
+
+    document.getElementById("naam").disabled = true;
+    document.getElementById("woonplaats").disabled = true;
+    document.getElementById("telefoon").disabled = true;
+
+    knop.textContent = "Registratie voltooid";
+
+  } catch (error) {
     toonStatus(
       "Registratie is niet gelukt: " + error.message,
       true
     );
+
+    registratieBezig = false;
     knop.disabled = false;
+    gpsKnop.disabled = false;
     knop.textContent = "Registreer mij als vrijwilliger";
-    return;
   }
-
-  opgeslagen = true;
-  toonStatus(
-    "Uw registratie is succesvol opgeslagen. Bedankt voor uw inzet!"
-  );
-
-  document.getElementById("naam").disabled = true;
-  document.getElementById("woonplaats").disabled = true;
-  document.getElementById("telefoon").disabled = true;
-  document.getElementById("gpsKnop").disabled = true;
-  knop.textContent = "Registratie voltooid";
 }
 
 document.getElementById("opslaanKnop")
@@ -271,3 +341,10 @@ document.getElementById("opslaanKnop")
 
 </body>
 </html>
+
+Als je dit hebt opgeslagen, open dan de vrijwilligerspagina en controleer of de groene marker zichtbaar is. Laat me weten of dat gelukt is. Dan pakken we het volgende bestand aan: index.html voor de melder.
+
+
+
+
+
