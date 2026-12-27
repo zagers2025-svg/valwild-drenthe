@@ -6,22 +6,42 @@
   <title>Valwild Drenthe - Coördinator</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
-    *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#203027}
-    header{background:#174b35;color:#fff;padding:17px;text-align:center} header h1{margin:0;font-size:22px}
-    main{max-width:950px;margin:14px auto;padding:0 12px}.paneel{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #00000012}
-    h2{margin-top:0;color:#174b35;font-size:20px} h3{color:#174b35;margin:0 0 8px}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#203027}
+    header{background:#174b35;color:#fff;padding:17px;text-align:center}
+    header h1{margin:0;font-size:22px}
+    main{max-width:950px;margin:14px auto;padding:0 12px}
+    .paneel{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #00000012}
+    h2{margin-top:0;color:#174b35;font-size:20px}
+    h3{color:#174b35;margin:0 0 8px}
     input,button{width:100%;padding:13px;border:1px solid #cbd5ce;border-radius:8px;font-size:16px}
-    button{border:0;background:#176b43;color:#fff;font-weight:bold;cursor:pointer;margin-top:9px} button:disabled{opacity:.6;cursor:wait}
-    button.secundair{background:#52665a} button.rood{background:#a83232} button.blauw{background:#245c9a}
-    label{display:block;font-weight:bold;margin:12px 0 5px}.verborgen{display:none!important}.status{margin-top:10px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-    .klein{color:#64736a;font-size:13px;line-height:1.5}.melding{border:1px solid #dce5de;border-left:5px solid #c64a40;border-radius:10px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
-    .melding p{margin:5px 0;line-height:1.4}.afgehandeld{border-left-color:#7a8a80}.kaart-uitleg{background:#edf4ef;border-radius:8px;padding:12px;margin:10px 0;line-height:1.5}
-    #kaart{width:100%;height:52vh;min-height:360px;border-radius:10px;margin-top:10px;background:#e5e5e5}.statistieken{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
-    .statistiek{background:#e4efe8;border-radius:10px;padding:12px;text-align:center}.statistiek strong{display:block;font-size:23px;color:#174b35}
-    .actieknop{font-size:17px;padding:15px}details summary{color:#174b35;font-weight:bold;cursor:pointer;padding:5px 0}
+    button{border:0;background:#176b43;color:#fff;font-weight:bold;cursor:pointer;margin-top:9px}
+    button:disabled{opacity:.6;cursor:wait}
+    button.secundair{background:#52665a}
+    button.rood{background:#a83232}
+    button.blauw{background:#245c9a}
+    label{display:block;font-weight:bold;margin:12px 0 5px}
+    .verborgen{display:none!important}
+    .status{margin-top:10px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+    .klein{color:#64736a;font-size:13px;line-height:1.5}
+    .melding{border:1px solid #dce5de;border-left:5px solid #c64a40;border-radius:10px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+    .melding p{margin:5px 0;line-height:1.4}
+    .afgehandeld{border-left-color:#7a8a80}
+    .kaart-uitleg{background:#edf4ef;border-radius:8px;padding:12px;margin:10px 0;line-height:1.5}
+    #kaart{width:100%;height:52vh;min-height:360px;border-radius:10px;margin-top:10px;background:#e5e5e5}
+    .statistieken{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
+    .statistiek{background:#e4efe8;border-radius:10px;padding:12px;text-align:center}
+    .statistiek strong{display:block;font-size:23px;color:#174b35}
+    .actieknop{font-size:17px;padding:15px}
+    details summary{color:#174b35;font-weight:bold;cursor:pointer;padding:5px 0}
     .melding-marker{width:25px;height:25px;background:#d71920;border:3px solid white;border-radius:50%;box-shadow:0 1px 6px #555}
     .leaflet-popup-content button{width:100%;background:#176b43;color:white;border:0;border-radius:7px;padding:11px;margin-top:9px;font-size:15px}
-    @media(max-width:600px){main{margin-top:10px}header h1{font-size:20px}#kaart{height:50vh;min-height:340px}.paneel{padding:13px}}
+    @media(max-width:600px){
+      main{margin-top:10px}
+      header h1{font-size:20px}
+      #kaart{height:50vh;min-height:340px}
+      .paneel{padding:13px}
+    }
   </style>
 </head>
 <body>
@@ -30,13 +50,16 @@
   <section id="loginPanel" class="paneel">
     <h2>Inloggen</h2>
     <form id="loginForm">
-      <label for="email">E-mailadres</label><input id="email" type="email" autocomplete="username" required>
-      <label for="password">Wachtwoord</label><input id="password" type="password" autocomplete="current-password" required>
+      <label for="email">E-mailadres</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Wachtwoord</label>
+      <input id="password" type="password" autocomplete="current-password" required>
       <button id="loginButton" type="submit">Inloggen</button>
     </form>
     <button id="forgotButton" class="secundair" type="button">Wachtwoord vergeten?</button>
     <div id="loginStatus" class="status" aria-live="polite"></div>
   </section>
+
   <section id="dashboard" class="verborgen">
     <section class="paneel">
       Ingelogd als: <strong id="accountName"></strong> (<span id="accountEmail"></span>)
@@ -44,42 +67,74 @@
       <button id="logoutButton" class="rood" type="button">Uitloggen</button>
       <div id="dashboardStatus" class="status" aria-live="polite"></div>
     </section>
+
     <section class="paneel">
       <h2>Mijn wachtwoord wijzigen</h2>
       <p class="klein">Gebruik dit ook nadat je via ‘Wachtwoord vergeten?’ een herstelmail hebt ontvangen.</p>
-      <label for="nieuwWachtwoord">Nieuw wachtwoord</label><input id="nieuwWachtwoord" type="password" minlength="8" autocomplete="new-password" placeholder="Minimaal 8 tekens">
-      <label for="herhaalWachtwoord">Herhaal nieuw wachtwoord</label><input id="herhaalWachtwoord" type="password" minlength="8" autocomplete="new-password" placeholder="Typ het wachtwoord opnieuw">
+      <label for="nieuwWachtwoord">Nieuw wachtwoord</label>
+      <input id="nieuwWachtwoord" type="password" minlength="8" autocomplete="new-password" placeholder="Minimaal 8 tekens">
+      <label for="herhaalWachtwoord">Herhaal nieuw wachtwoord</label>
+      <input id="herhaalWachtwoord" type="password" minlength="8" autocomplete="new-password" placeholder="Typ het wachtwoord opnieuw">
       <button id="wachtwoordWijzigen" type="button">Mijn wachtwoord opslaan</button>
       <div id="wachtwoordStatus" class="status" aria-live="polite"></div>
     </section>
+
     <div class="statistieken">
       <div class="statistiek"><strong id="aantalOpen">0</strong>Open meldingen</div>
       <div class="statistiek"><strong id="aantalVrijwilligers">0</strong>Vrijwilligers</div>
     </div>
-    <section class="paneel"><h2>Openstaande meldingen</h2><p class="klein">Nieuwe meldingen die nog opgepakt moeten worden.</p><div id="meldingenLijst">Meldingen worden geladen...</div></section>
-    <section class="paneel"><h2>In behandeling</h2><p class="klein">Meldingen waaraan momenteel wordt gewerkt.</p><div id="inBehandelingLijst">Meldingen worden geladen...</div></section>
+
+    <section class="paneel">
+      <h2>Openstaande meldingen</h2>
+      <p class="klein">Nieuwe meldingen die nog opgepakt moeten worden.</p>
+      <div id="meldingenLijst">Meldingen worden geladen...</div>
+    </section>
+
+    <section class="paneel">
+      <h2>In behandeling</h2>
+      <p class="klein">Meldingen waaraan momenteel wordt gewerkt.</p>
+      <div id="inBehandelingLijst">Meldingen worden geladen...</div>
+    </section>
+
     <section class="paneel">
       <details>
         <summary>Nieuwe melder uitnodigen via WhatsApp</summary>
         <p class="klein">Stuur iemand een link om een nieuwe melding door te geven. De melding wordt automatisch aan jouw coördinatoraccount gekoppeld. Het telefoonnummer wordt alvast ingevuld; de melder kan dit controleren of aanpassen.</p>
-        <label for="melderTelefoon">Telefoonnummer melder</label><input id="melderTelefoon" type="tel" placeholder="Bijvoorbeeld 06 12345678">
+        <label for="melderTelefoon">Telefoonnummer melder</label>
+        <input id="melderTelefoon" type="tel" placeholder="Bijvoorbeeld 06 12345678">
         <button id="inviteButton" type="button">Verstuur meldlink via WhatsApp</button>
         <div id="inviteStatus" class="status" aria-live="polite"></div>
       </details>
     </section>
-    <section class="paneel"><details><summary>Afgehandelde meldingen bekijken</summary><div id="afgehandeldLijst"></div></details></section>
+
+    <section class="paneel">
+      <details>
+        <summary>Afgehandelde meldingen bekijken</summary>
+        <div id="afgehandeldLijst"></div>
+      </details>
+    </section>
   </section>
+
   <section id="behandelScherm" class="verborgen">
     <button id="terugKnop" class="secundair" type="button">← Terug naar meldingen</button>
-    <section class="paneel"><h2>Geselecteerde melding</h2><div id="meldingDetails"></div></section>
+    <section class="paneel">
+      <h2>Geselecteerde melding</h2>
+      <div id="meldingDetails"></div>
+    </section>
     <section class="paneel">
       <h2>Vrijwilligers binnen 20 km</h2>
-      <div class="kaart-uitleg"><strong>Rood:</strong> locatie van de melding.<br><strong>Blauw:</strong> vrijwilligers met een vaste standplaats binnen 20 kilometer.<br>Tik op een blauwe marker om de gegevens te bekijken en de vrijwilliger in te zetten.</div>
-      <div id="kaart"></div><div id="kaartStatus" class="status"></div>
+      <div class="kaart-uitleg">
+        <strong>Rood:</strong> locatie van de melding.<br>
+        <strong>Blauw:</strong> vrijwilligers met een vaste standplaats binnen 20 kilometer.<br>
+        Tik op een blauwe marker om de gegevens te bekijken en de vrijwilliger in te zetten.
+      </div>
+      <div id="kaart"></div>
+      <div id="kaartStatus" class="status"></div>
     </section>
     <button id="terugKnopOnder" class="secundair" type="button">← Terug naar meldingen</button>
   </section>
 </main>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -108,32 +163,56 @@
     if (nummer.startsWith("0")) nummer = nummer.substring(1);
     return nummer.length === 9 ? "31" + nummer : "";
   }
-  function geldigNederlandsNummer(nummer) { return /^31[1-9][0-9]{8}$/.test(nummer); }
-  function meldingNaam(m) { return m.melder_naam || m.melder || m.naam || "Naam niet ingevuld"; }
-  function meldingTelefoon(m) { return m.melder_telefoon || m.telefoon || ""; }
+
+  function geldigNederlandsNummer(nummer) {
+    return /^31[1-9][0-9]{8}$/.test(nummer);
+  }
+
+  function meldingNaam(m) {
+    return m.melder_naam || m.melder || m.naam || "Naam niet ingevuld";
+  }
+
+  function meldingTelefoon(m) {
+    return m.melder_telefoon || m.telefoon || "";
+  }
+
   function datumWeergeven(datum) {
     if (!datum) return "Onbekend";
     const d = new Date(datum);
     return isNaN(d.getTime()) ? "Onbekend" : d.toLocaleString("nl-NL");
   }
+
   function statusVan(m) {
     const s = String(m.status || "open").trim().toLowerCase();
     if (s === "afgehandeld") return "afgehandeld";
     if (["in behandeling","in_behandeling","in-behandeling"].includes(s)) return "in_behandeling";
     return "open";
   }
+
   function afstandInKm(lat1,lon1,lat2,lon2) {
-    const rad = n => n * Math.PI / 180, dLat = rad(lat2-lat1), dLon = rad(lon2-lon1);
+    const rad = n => n * Math.PI / 180;
+    const dLat = rad(lat2-lat1), dLon = rad(lon2-lon1);
     const a = Math.sin(dLat/2)**2 + Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
     return 6371 * 2 * Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
   }
+
   function escapeHtml(v) {
-    return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+    return String(v ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[c]));
+  }
+
+  // Maakt één leesbaar adres van de adresgegevens uit de melding.
+  function adresVan(m) {
+    return [m.straat, m.huisnummer, m.plaats]
+      .filter(v => v !== null && v !== undefined && String(v).trim() !== "")
+      .join(" ");
   }
 
   async function verwerkIngelogdeGebruiker(user) {
     const email = String(user.email || "").trim().toLowerCase();
     huidigeCoordinator = COORDINATOREN[email] || null;
+
     if (!huidigeCoordinator) {
       await db.auth.signOut();
       $("loginPanel").classList.remove("verborgen");
@@ -141,6 +220,7 @@
       $("loginStatus").textContent = "Dit account staat niet in de lijst met vier toegestane coördinatoren. Neem contact op met de beheerder.";
       return;
     }
+
     $("loginPanel").classList.add("verborgen");
     $("behandelScherm").classList.add("verborgen");
     $("dashboard").classList.remove("verborgen");
@@ -153,167 +233,467 @@
     event.preventDefault();
     $("loginStatus").textContent = "Bezig met inloggen...";
     $("loginButton").disabled = true;
-    const {data,error} = await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+
+    const {data,error} = await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("password").value
+    });
+
     $("loginButton").disabled = false;
-    if (error) { $("loginStatus").textContent = "Inloggen is niet gelukt: " + error.message; return; }
+
+    if (error) {
+      $("loginStatus").textContent = "Inloggen is niet gelukt: " + error.message;
+      return;
+    }
+
     $("password").value = "";
     await verwerkIngelogdeGebruiker(data.user);
   });
 
   $("forgotButton").addEventListener("click", async () => {
     const email = $("email").value.trim().toLowerCase();
+
     if (!email || !COORDINATOREN[email]) {
       $("loginStatus").textContent = "Vul eerst het e-mailadres van jouw coördinatoraccount in.";
       return;
     }
+
     $("forgotButton").disabled = true;
     $("loginStatus").textContent = "Herstelmail wordt aangevraagd...";
+
     const redirectTo = window.location.origin + window.location.pathname;
     const {error} = await db.auth.resetPasswordForEmail(email,{redirectTo});
+
     $("forgotButton").disabled = false;
-    $("loginStatus").textContent = error ? "Herstelmail aanvragen mislukt: " + error.message : "Als dit account bestaat, is een herstelmail verstuurd. Volg de link in die e-mail en stel daarna hierboven een nieuw wachtwoord in.";
+    $("loginStatus").textContent = error
+      ? "Herstelmail aanvragen mislukt: " + error.message
+      : "Als dit account bestaat, is een herstelmail verstuurd. Volg de link in die e-mail en stel daarna hierboven een nieuw wachtwoord in.";
   });
 
   async function controleerInlog() {
     const {data,error} = await db.auth.getSession();
-    if (error) { $("loginStatus").textContent = "Inlogsessie controleren is niet gelukt: " + error.message; return; }
-    if (data.session && data.session.user) await verwerkIngelogdeGebruiker(data.session.user);
+    if (error) {
+      $("loginStatus").textContent = "Inlogsessie controleren is niet gelukt: " + error.message;
+      return;
+    }
+    if (data.session && data.session.user) {
+      await verwerkIngelogdeGebruiker(data.session.user);
+    }
   }
+
   db.auth.onAuthStateChange((event,session) => {
     if (event === "SIGNED_OUT") location.reload();
-    if (event === "PASSWORD_RECOVERY" && session && session.user) verwerkIngelogdeGebruiker(session.user);
+    if (event === "PASSWORD_RECOVERY" && session && session.user) {
+      verwerkIngelogdeGebruiker(session.user);
+    }
   });
-  $("logoutButton").addEventListener("click", async () => { await db.auth.signOut(); location.reload(); });
+
+  $("logoutButton").addEventListener("click", async () => {
+    await db.auth.signOut();
+    location.reload();
+  });
 
   async function laadAlles() {
     $("dashboardStatus").textContent = "Gegevens worden opgehaald...";
     const eerder = geselecteerdeMelding ? String(geselecteerdeMelding.id) : null;
+
     const [mr,vr] = await Promise.all([
       db.from("meldingen").select("*").order("created_at",{ascending:false}),
       db.from("vrijwilligers").select("*").order("naam",{ascending:true})
     ]);
-    if (mr.error) { $("dashboardStatus").textContent = "Meldingen ophalen mislukt: " + mr.error.message; return; }
-    if (vr.error) { $("dashboardStatus").textContent = "Vrijwilligers ophalen mislukt: " + vr.error.message; return; }
-    meldingen = mr.data || []; vrijwilligers = vr.data || [];
+
+    if (mr.error) {
+      $("dashboardStatus").textContent = "Meldingen ophalen mislukt: " + mr.error.message;
+      return;
+    }
+
+    if (vr.error) {
+      $("dashboardStatus").textContent = "Vrijwilligers ophalen mislukt: " + vr.error.message;
+      return;
+    }
+
+    meldingen = mr.data || [];
+    vrijwilligers = vr.data || [];
+
     $("aantalOpen").textContent = meldingen.filter(m => statusVan(m)==="open").length;
     $("aantalVrijwilligers").textContent = vrijwilligers.length;
+
     toonMeldingen();
     $("dashboardStatus").textContent = "Bijgewerkt om " + new Date().toLocaleTimeString("nl-NL");
+
     if (eerder) {
       const opnieuw = meldingen.find(m => String(m.id)===eerder && statusVan(m)!=="afgehandeld");
-      if (opnieuw) openBehandelScherm(opnieuw); else toonHoofdscherm();
+      if (opnieuw) openBehandelScherm(opnieuw);
+      else toonHoofdscherm();
     }
   }
 
   function toonHoofdscherm() {
     geselecteerdeMelding = null;
-    $("behandelScherm").classList.add("verborgen"); $("dashboard").classList.remove("verborgen");
-    toonMeldingen(); window.scrollTo(0,0);
+    $("behandelScherm").classList.add("verborgen");
+    $("dashboard").classList.remove("verborgen");
+    toonMeldingen();
+    window.scrollTo(0,0);
   }
+
   function toonMeldingen() {
-    const open = $("meldingenLijst"), bezig = $("inBehandelingLijst"), klaar = $("afgehandeldLijst");
-    open.innerHTML = ""; bezig.innerHTML = ""; klaar.innerHTML = "";
-    const groepen = {open:meldingen.filter(m=>statusVan(m)==="open"),in_behandeling:meldingen.filter(m=>statusVan(m)==="in_behandeling"),afgehandeld:meldingen.filter(m=>statusVan(m)==="afgehandeld")};
+    const open = $("meldingenLijst");
+    const bezig = $("inBehandelingLijst");
+    const klaar = $("afgehandeldLijst");
+
+    open.innerHTML = "";
+    bezig.innerHTML = "";
+    klaar.innerHTML = "";
+
+    const groepen = {
+      open:meldingen.filter(m=>statusVan(m)==="open"),
+      in_behandeling:meldingen.filter(m=>statusVan(m)==="in_behandeling"),
+      afgehandeld:meldingen.filter(m=>statusVan(m)==="afgehandeld")
+    };
+
     if (!groepen.open.length) open.textContent = "Er zijn momenteel geen openstaande meldingen.";
     if (!groepen.in_behandeling.length) bezig.textContent = "Er zijn momenteel geen meldingen in behandeling.";
     if (!groepen.afgehandeld.length) klaar.textContent = "Er zijn nog geen afgehandelde meldingen.";
+
     groepen.open.forEach(m=>open.appendChild(maakMeldingKaart(m,"open")));
     groepen.in_behandeling.forEach(m=>bezig.appendChild(maakMeldingKaart(m,"in_behandeling")));
     groepen.afgehandeld.forEach(m=>klaar.appendChild(maakMeldingKaart(m,"afgehandeld")));
   }
+
   function maakMeldingKaart(m,status) {
-    const adres = [m.straat,m.huisnummer,m.plaats].filter(Boolean).join(" ");
-    const item = document.createElement("div"); item.className = "melding" + (status==="afgehandeld"?" afgehandeld":"");
-    const h = document.createElement("h3"); h.textContent = meldingNaam(m); item.appendChild(h);
-    const statusTekst = status==="in_behandeling"?"In behandeling":status==="afgehandeld"?"Afgehandeld":"Openstaand";
-    ["Status: "+statusTekst,"Datum: "+datumWeergeven(m.created_at),"Adres: "+(adres||"Niet ingevuld"),"Telefoon melder: "+(meldingTelefoon(m)||"Niet bekend"),"Coördinator: "+(m.coordinator_naam||"Niet bekend"),"Extra informatie: "+(m.opmerking||"Geen extra informatie")].forEach(t=>{const p=document.createElement("p");p.textContent=t;item.appendChild(p);});
+    const adres = adresVan(m);
+    const item = document.createElement("div");
+    item.className = "melding" + (status==="afgehandeld"?" afgehandeld":"");
+
+    const h = document.createElement("h3");
+    h.textContent = meldingNaam(m);
+    item.appendChild(h);
+
+    const statusTekst = status==="in_behandeling"
+      ? "In behandeling"
+      : status==="afgehandeld" ? "Afgehandeld" : "Openstaand";
+
+    [
+      "Status: "+statusTekst,
+      "Datum: "+datumWeergeven(m.created_at),
+      "Adres: "+(adres||"Niet ingevuld"),
+      "Telefoon melder: "+(meldingTelefoon(m)||"Niet bekend"),
+      "Coördinator: "+(m.coordinator_naam||"Niet bekend"),
+      "Extra informatie: "+(m.opmerking||"Geen extra informatie")
+    ].forEach(t=>{
+      const p=document.createElement("p");
+      p.textContent=t;
+      item.appendChild(p);
+    });
+
     if (status!=="afgehandeld") {
-      const kies=document.createElement("button");kies.className="actieknop";kies.textContent="Bekijk melding en kies vrijwilliger";kies.addEventListener("click",()=>openBehandelScherm(m));item.appendChild(kies);
-      if(status==="open"){const b=document.createElement("button");b.className="blauw";b.textContent="Zet op in behandeling";b.addEventListener("click",()=>wijzigStatus(m,"in_behandeling"));item.appendChild(b);}
-      else{const b=document.createElement("button");b.className="secundair";b.textContent="Zet terug op openstaand";b.addEventListener("click",()=>wijzigStatus(m,"open"));item.appendChild(b);}
-      const done=document.createElement("button");done.className="secundair";done.textContent="Markeer als afgehandeld";done.addEventListener("click",()=>wijzigStatus(m,"afgehandeld"));item.appendChild(done);
-    } else {const b=document.createElement("button");b.className="secundair";b.textContent="Zet terug op openstaand";b.addEventListener("click",()=>wijzigStatus(m,"open"));item.appendChild(b);}
+      const kies=document.createElement("button");
+      kies.className="actieknop";
+      kies.textContent="Bekijk melding en kies vrijwilliger";
+      kies.addEventListener("click",()=>openBehandelScherm(m));
+      item.appendChild(kies);
+
+      if(status==="open") {
+        const b=document.createElement("button");
+        b.className="blauw";
+        b.textContent="Zet op in behandeling";
+        b.addEventListener("click",()=>wijzigStatus(m,"in_behandeling"));
+        item.appendChild(b);
+      } else {
+        const b=document.createElement("button");
+        b.className="secundair";
+        b.textContent="Zet terug op openstaand";
+        b.addEventListener("click",()=>wijzigStatus(m,"open"));
+        item.appendChild(b);
+      }
+
+      const done=document.createElement("button");
+      done.className="secundair";
+      done.textContent="Markeer als afgehandeld";
+      done.addEventListener("click",()=>wijzigStatus(m,"afgehandeld"));
+      item.appendChild(done);
+    } else {
+      const b=document.createElement("button");
+      b.className="secundair";
+      b.textContent="Zet terug op openstaand";
+      b.addEventListener("click",()=>wijzigStatus(m,"open"));
+      item.appendChild(b);
+    }
+
     return item;
   }
 
   function openBehandelScherm(m) {
     const lat=Number(m.latitude),lon=Number(m.longitude);
-    if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat===0||lon===0){alert("Deze melding heeft geen geldige locatie. De kaart kan daarom niet worden getoond.");return;}
+
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat===0||lon===0) {
+      alert("Deze melding heeft geen geldige locatie. De kaart kan daarom niet worden getoond.");
+      return;
+    }
+
     geselecteerdeMelding=m;
-    vrijwilligersBinnenStraal=vrijwilligers.map(v=>{const a=Number(v.latitude),b=Number(v.longitude);if(!Number.isFinite(a)||!Number.isFinite(b)||a===0||b===0)return null;return{vrijwilliger:v,afstand:afstandInKm(lat,lon,a,b)};}).filter(x=>x&&x.afstand<=STRAAL_KM).sort((a,b)=>a.afstand-b.afstand);
-    $("dashboard").classList.add("verborgen");$("behandelScherm").classList.remove("verborgen");toonMeldingDetails(m);
-    setTimeout(()=>{initialiseerKaart();tekenKaartVoorMelding();kaart.invalidateSize();},250);window.scrollTo(0,0);
+
+    vrijwilligersBinnenStraal=vrijwilligers.map(v=>{
+      const a=Number(v.latitude),b=Number(v.longitude);
+      if(!Number.isFinite(a)||!Number.isFinite(b)||a===0||b===0) return null;
+      return {vrijwilliger:v,afstand:afstandInKm(lat,lon,a,b)};
+    }).filter(x=>x&&x.afstand<=STRAAL_KM).sort((a,b)=>a.afstand-b.afstand);
+
+    $("dashboard").classList.add("verborgen");
+    $("behandelScherm").classList.remove("verborgen");
+    toonMeldingDetails(m);
+
+    setTimeout(()=>{
+      initialiseerKaart();
+      tekenKaartVoorMelding();
+      kaart.invalidateSize();
+    },250);
+
+    window.scrollTo(0,0);
   }
+
   function toonMeldingDetails(m) {
-    const adres=[m.straat,m.huisnummer,m.plaats].filter(Boolean).join(" "),box=$("meldingDetails");box.innerHTML="";
-    [["Melder",meldingNaam(m)],["Telefoon melder",meldingTelefoon(m)||"Niet bekend"],["Adres",adres||"Niet ingevuld"],["Coördinator",m.coordinator_naam||"Niet bekend"],["Datum",datumWeergeven(m.created_at)],["Extra informatie",m.opmerking||"Geen extra informatie"]].forEach(([k,v])=>{const p=document.createElement("p"),s=document.createElement("strong");s.textContent=k+": ";p.appendChild(s);p.appendChild(document.createTextNode(v));box.appendChild(p);});
+    const adres=adresVan(m);
+    const box=$("meldingDetails");
+    box.innerHTML="";
+
+    [
+      ["Melder",meldingNaam(m)],
+      ["Telefoon melder",meldingTelefoon(m)||"Niet bekend"],
+      ["Adres",adres||"Niet ingevuld"],
+      ["Coördinator",m.coordinator_naam||"Niet bekend"],
+      ["Datum",datumWeergeven(m.created_at)],
+      ["Extra informatie",m.opmerking||"Geen extra informatie"]
+    ].forEach(([k,v])=>{
+      const p=document.createElement("p");
+      const s=document.createElement("strong");
+      s.textContent=k+": ";
+      p.appendChild(s);
+      p.appendChild(document.createTextNode(v));
+      box.appendChild(p);
+    });
   }
+
   function initialiseerKaart() {
-    if(kaart){kaart.invalidateSize();return;}
+    if(kaart) {
+      kaart.invalidateSize();
+      return;
+    }
+
     kaart=L.map("kaart").setView([52.95,6.55],9);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap"}).addTo(kaart);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+      attribution:"&copy; OpenStreetMap"
+    }).addTo(kaart);
     kaartLaag=L.layerGroup().addTo(kaart);
   }
+
   const schaduwIcoon="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png";
-  const blauwIcoon=L.icon({iconUrl:"https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png",shadowUrl:schaduwIcoon,iconSize:[25,41],iconAnchor:[12,41],popupAnchor:[1,-34]});
-  const roodEigenIcoon=L.divIcon({className:"",html:'<div class="melding-marker"></div>',iconSize:[25,25],iconAnchor:[12,12],popupAnchor:[0,-12]});
+
+  const blauwIcoon=L.icon({
+    iconUrl:"https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png",
+    shadowUrl:schaduwIcoon,
+    iconSize:[25,41],
+    iconAnchor:[12,41],
+    popupAnchor:[1,-34]
+  });
+
+  const roodEigenIcoon=L.divIcon({
+    className:"",
+    html:'<div class="melding-marker"></div>',
+    iconSize:[25,25],
+    iconAnchor:[12,12],
+    popupAnchor:[0,-12]
+  });
+
   function tekenKaartVoorMelding() {
-    if(!kaart||!kaartLaag||!geselecteerdeMelding)return;kaartLaag.clearLayers();
-    const m=geselecteerdeMelding,lat=Number(m.latitude),lon=Number(m.longitude);
-    L.marker([lat,lon],{icon:roodEigenIcoon}).addTo(kaartLaag).bindPopup("<strong>Locatie melding</strong><br>"+escapeHtml(m.plaats||""));
-    const cirkel=L.circle([lat,lon],{radius:STRAAL_KM*1000,color:"#176b43",fillColor:"#4b9b6b",fillOpacity:.08,weight:2}).addTo(kaartLaag);
+    if(!kaart||!kaartLaag||!geselecteerdeMelding) return;
+
+    kaartLaag.clearLayers();
+
+    const m=geselecteerdeMelding;
+    const lat=Number(m.latitude),lon=Number(m.longitude);
+
+    L.marker([lat,lon],{icon:roodEigenIcoon})
+      .addTo(kaartLaag)
+      .bindPopup("<strong>Locatie melding</strong><br>"+escapeHtml(m.plaats||""));
+
+    const cirkel=L.circle([lat,lon],{
+      radius:STRAAL_KM*1000,
+      color:"#176b43",
+      fillColor:"#4b9b6b",
+      fillOpacity:.08,
+      weight:2
+    }).addTo(kaartLaag);
+
     vrijwilligersBinnenStraal.forEach(({vrijwilliger:v,afstand})=>{
       const marker=L.marker([Number(v.latitude),Number(v.longitude)],{icon:blauwIcoon}).addTo(kaartLaag);
-      const popup="<strong>"+escapeHtml(v.naam||"Naam onbekend")+"</strong><br>Woonplaats: "+escapeHtml(v.woonplaats||"Niet bekend")+"<br>Telefoon: "+escapeHtml(v.telefoon||"Niet bekend")+"<br>Afstand: "+afstand.toFixed(1).replace(".",",")+" km<br><button type=\"button\" data-vrijwilliger-id=\""+escapeHtml(v.id)+"\">Zet deze vrijwilliger in</button>";
+
+      const popup=
+        "<strong>"+escapeHtml(v.naam||"Naam onbekend")+"</strong><br>"+
+        "Woonplaats: "+escapeHtml(v.woonplaats||"Niet bekend")+"<br>"+
+        "Telefoon: "+escapeHtml(v.telefoon||"Niet bekend")+"<br>"+
+        "Afstand: "+afstand.toFixed(1).replace(".",",")+" km<br>"+
+        "<button type=\"button\" data-vrijwilliger-id=\""+escapeHtml(v.id)+"\">Zet deze vrijwilliger in</button>";
+
       marker.bindPopup(popup);
     });
-    const bounds=cirkel.getBounds();vrijwilligersBinnenStraal.forEach(x=>bounds.extend([Number(x.vrijwilliger.latitude),Number(x.vrijwilliger.longitude)]));
-    kaart.fitBounds(bounds,{padding:[25,25],maxZoom:13});$("kaartStatus").textContent=vrijwilligersBinnenStraal.length+" vrijwilliger(s) gevonden binnen 20 km.";
+
+    const bounds=cirkel.getBounds();
+
+    vrijwilligersBinnenStraal.forEach(x=>{
+      bounds.extend([Number(x.vrijwilliger.latitude),Number(x.vrijwilliger.longitude)]);
+    });
+
+    kaart.fitBounds(bounds,{padding:[25,25],maxZoom:13});
+    $("kaartStatus").textContent=vrijwilligersBinnenStraal.length+" vrijwilliger(s) gevonden binnen 20 km.";
   }
+
   document.addEventListener("click",event=>{
-    if(!event.target.closest)return;const knop=event.target.closest("[data-vrijwilliger-id]");if(!knop)return;
-    const gevonden=vrijwilligersBinnenStraal.find(x=>String(x.vrijwilliger.id)===String(knop.getAttribute("data-vrijwilliger-id")));
-    if(!gevonden||!geselecteerdeMelding){alert("Selecteer eerst een melding en een vrijwilliger.");return;}
+    if(!event.target.closest) return;
+
+    const knop=event.target.closest("[data-vrijwilliger-id]");
+    if(!knop) return;
+
+    const gevonden=vrijwilligersBinnenStraal.find(
+      x=>String(x.vrijwilliger.id)===String(knop.getAttribute("data-vrijwilliger-id"))
+    );
+
+    if(!gevonden||!geselecteerdeMelding) {
+      alert("Selecteer eerst een melding en een vrijwilliger.");
+      return;
+    }
+
     stuurNaarVrijwilliger(geselecteerdeMelding,gevonden.vrijwilliger);
   });
+
+  // Stuurt de melding met leesbaar adres en Google Maps-route naar de vrijwilliger.
   function stuurNaarVrijwilliger(m,v) {
-    const tel=telefoonNormaliseren(v.telefoon);if(!geldigNederlandsNummer(tel)){alert("Het telefoonnummer van deze vrijwilliger lijkt niet geldig. Controleer het nummer in het vrijwilligersoverzicht.");return;}
-    const adres=[m.straat,m.huisnummer,m.plaats].filter(Boolean).join(" ");
-    let bericht="Hallo "+(v.naam||"")+",\n\nEr is een nieuwe valwildmelding.\n\nMelder: "+meldingNaam(m)+"\nTelefoon melder: "+(meldingTelefoon(m)||"Niet bekend")+"\nLocatie: "+(adres||"Niet bekend")+"\nExtra informatie: "+(m.opmerking||"Geen extra informatie")+"\nCoördinator: "+(m.coordinator_naam||huidigeCoordinator.naam)+"\n";
-    if(m.latitude&&m.longitude)bericht+="\nGoogle Maps: https://www.google.com/maps?q="+encodeURIComponent(m.latitude+","+m.longitude)+"\n";
-    bericht+="\nWil je deze melding oppakken?";
+    const tel=telefoonNormaliseren(v.telefoon);
+
+    if(!geldigNederlandsNummer(tel)) {
+      alert("Het telefoonnummer van deze vrijwilliger lijkt niet geldig. Controleer het nummer in het vrijwilligersoverzicht.");
+      return;
+    }
+
+    const adres = [
+      m.straat,
+      m.huisnummer,
+      m.plaats,
+      "Drenthe",
+      "Nederland"
+    ].filter(Boolean).join(", ");
+
+    const bestemming = adres || `${m.latitude},${m.longitude}`;
+
+    let bericht =
+      "Hallo "+(v.naam||"")+",\n\n"+
+      "Er is een nieuwe valwildmelding.\n\n"+
+      "Melder: "+meldingNaam(m)+"\n"+
+      "Telefoon melder: "+(meldingTelefoon(m)||"Niet bekend")+"\n"+
+      "Locatie: "+(adres||"Niet bekend")+"\n"+
+      "Extra informatie: "+(m.opmerking||"Geen extra informatie")+"\n"+
+      "Coördinator: "+(m.coordinator_naam||(huidigeCoordinator?huidigeCoordinator.naam:"Niet bekend"))+"\n";
+
+    bericht +=
+      "\nGoogle Maps-route: https://www.google.com/maps/dir/?api=1&destination="+
+      encodeURIComponent(bestemming)+
+      "&travelmode=driving\n";
+
+    bericht += "Coördinaten: "+m.latitude+", "+m.longitude+"\n";
+    bericht += "\nWil je deze melding oppakken?";
+
     window.location.href="https://wa.me/"+tel+"?text="+encodeURIComponent(bericht);
   }
+
   async function wijzigStatus(m,nieuweStatus) {
-    const labels={open:"openstaand",in_behandeling:"in behandeling",afgehandeld:"afgehandeld"};
-    if(!confirm("Wil je deze melding wijzigen naar: "+labels[nieuweStatus]+"?"))return;
+    const labels={
+      open:"openstaand",
+      in_behandeling:"in behandeling",
+      afgehandeld:"afgehandeld"
+    };
+
+    if(!confirm("Wil je deze melding wijzigen naar: "+labels[nieuweStatus]+"?")) return;
+
     const {error}=await db.from("meldingen").update({status:nieuweStatus}).eq("id",m.id);
-    if(error){alert("Status aanpassen is niet gelukt: "+error.message);return;}
-    if(geselecteerdeMelding&&String(geselecteerdeMelding.id)===String(m.id))geselecteerdeMelding=null;
-    await laadAlles();toonHoofdscherm();
+
+    if(error) {
+      alert("Status aanpassen is niet gelukt: "+error.message);
+      return;
+    }
+
+    if(geselecteerdeMelding&&String(geselecteerdeMelding.id)===String(m.id)) {
+      geselecteerdeMelding=null;
+    }
+
+    await laadAlles();
+    toonHoofdscherm();
   }
-  $("terugKnop").addEventListener("click",toonHoofdscherm);$("terugKnopOnder").addEventListener("click",toonHoofdscherm);
+
+  $("terugKnop").addEventListener("click",toonHoofdscherm);
+  $("terugKnopOnder").addEventListener("click",toonHoofdscherm);
 
   $("inviteButton").addEventListener("click",()=>{
     const tel=telefoonNormaliseren($("melderTelefoon").value);
-    if(!geldigNederlandsNummer(tel)){ $("inviteStatus").textContent="Vul een geldig Nederlands telefoonnummer in, bijvoorbeeld 06 12345678.";return; }
-    if(!huidigeCoordinator){$("inviteStatus").textContent="Het coördinatoraccount is niet herkend. Log opnieuw in.";return;}
-    const link=MELD_URL+"?coordinator="+encodeURIComponent(huidigeCoordinator.telefoon)+"&melder_telefoon="+encodeURIComponent(tel);
-    const bericht="Goedendag,\n\nWilt u deze link openen om de valwildmelding door te geven? Uw telefoonnummer is alvast ingevuld. Controleer het nummer en pas het zo nodig aan.\n\n"+link+"\n\nAlvast bedankt.\n"+huidigeCoordinator.naam+"\nValwild Drenthe";
+
+    if(!geldigNederlandsNummer(tel)) {
+      $("inviteStatus").textContent="Vul een geldig Nederlands telefoonnummer in, bijvoorbeeld 06 12345678.";
+      return;
+    }
+
+    if(!huidigeCoordinator) {
+      $("inviteStatus").textContent="Het coördinatoraccount is niet herkend. Log opnieuw in.";
+      return;
+    }
+
+    const link=MELD_URL+
+      "?coordinator="+encodeURIComponent(huidigeCoordinator.telefoon)+
+      "&melder_telefoon="+encodeURIComponent(tel);
+
+    const bericht=
+      "Goedendag,\n\n"+
+      "Wilt u deze link openen om de valwildmelding door te geven? Uw telefoonnummer is alvast ingevuld. Controleer het nummer en pas het zo nodig aan.\n\n"+
+      link+"\n\n"+
+      "Alvast bedankt.\n"+
+      huidigeCoordinator.naam+"\n"+
+      "Valwild Drenthe";
+
     $("inviteStatus").textContent="WhatsApp wordt geopend. Verstuur het bericht daarna zelf in WhatsApp.";
     window.location.href="https://wa.me/"+tel+"?text="+encodeURIComponent(bericht);
   });
 
   $("wachtwoordWijzigen").addEventListener("click",async()=>{
-    const nieuw=$("nieuwWachtwoord").value,herhaal=$("herhaalWachtwoord").value;
-    if(nieuw.length<8){$("wachtwoordStatus").textContent="Het wachtwoord moet minimaal 8 tekens bevatten.";return;}
-    if(nieuw!==herhaal){$("wachtwoordStatus").textContent="De twee wachtwoorden zijn niet hetzelfde.";return;}
-    $("wachtwoordWijzigen").disabled=true;$("wachtwoordStatus").textContent="Wachtwoord wordt gewijzigd...";
-    const {error}=await db.auth.updateUser({password:nieuw});$("wachtwoordWijzigen").disabled=false;
-    if(error){$("wachtwoordStatus").textContent="Wachtwoord wijzigen mislukt: "+error.message;return;}
-    $("nieuwWachtwoord").value="";$("herhaalWachtwoord").value="";$("wachtwoordStatus").textContent="Je nieuwe wachtwoord is opgeslagen. Gebruik dit voortaan bij het inloggen.";
+    const nieuw=$("nieuwWachtwoord").value;
+    const herhaal=$("herhaalWachtwoord").value;
+
+    if(nieuw.length<8) {
+      $("wachtwoordStatus").textContent="Het wachtwoord moet minimaal 8 tekens bevatten.";
+      return;
+    }
+
+    if(nieuw!==herhaal) {
+      $("wachtwoordStatus").textContent="De twee wachtwoorden zijn niet hetzelfde.";
+      return;
+    }
+
+    $("wachtwoordWijzigen").disabled=true;
+    $("wachtwoordStatus").textContent="Wachtwoord wordt gewijzigd...";
+
+    const {error}=await db.auth.updateUser({password:nieuw});
+
+    $("wachtwoordWijzigen").disabled=false;
+
+    if(error) {
+      $("wachtwoordStatus").textContent="Wachtwoord wijzigen mislukt: "+error.message;
+      return;
+    }
+
+    $("nieuwWachtwoord").value="";
+    $("herhaalWachtwoord").value="";
+    $("wachtwoordStatus").textContent="Je nieuwe wachtwoord is opgeslagen. Gebruik dit voortaan bij het inloggen.";
   });
+
   $("refreshButton").addEventListener("click",laadAlles);
+
   controleerInlog();
 </script>
 </body>
