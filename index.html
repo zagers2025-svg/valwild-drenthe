@@ -132,8 +132,12 @@ let coordinator = coordinatoren["j. zagers"];
 let latitude = null;
 let longitude = null;
 let marker = null;
+
+let straatNaam = "";
+let huisnummer = "";
 let adresRegel = "";
 let plaatsNaam = "";
+
 let meldingBezig = false;
 
 const statusVeld = document.getElementById("status");
@@ -197,6 +201,47 @@ const rodeIcoon = L.divIcon({
   iconAnchor: [14, 14]
 });
 
+function wisAdres() {
+  straatNaam = "";
+  huisnummer = "";
+  adresRegel = "";
+  plaatsNaam = "";
+}
+
+/* Adresgegevens netjes afzonderlijk verwerken. */
+function verwerkAdresgegevens(a) {
+  if (!a) return;
+
+  const nieuweStraat =
+    a.road || a.pedestrian || a.path || a.footway ||
+    a.residential || a.street || "";
+
+  const nieuwHuisnummer = a.house_number || "";
+
+  const nieuwePlaats =
+    a.city || a.town || a.village ||
+    a.municipality || a.hamlet || a.suburb || "";
+
+  // Alleen bestaande gegevens vervangen als er nieuwe gegevens zijn.
+  if (nieuweStraat) straatNaam = nieuweStraat;
+  if (nieuwHuisnummer) huisnummer = nieuwHuisnummer;
+  if (nieuwePlaats) plaatsNaam = nieuwePlaats;
+
+  adresRegel = [straatNaam, huisnummer].filter(Boolean).join(" ");
+}
+
+function toonGekozenAdres() {
+  const omschrijving = [adresRegel, plaatsNaam]
+    .filter(Boolean).join(", ");
+
+  if (omschrijving) {
+    locatieTekst.textContent = "Gekozen locatie: " + omschrijving;
+  } else {
+    locatieTekst.textContent =
+      "Locatie gekozen. De coördinaten worden meegestuurd.";
+  }
+}
+
 /*
   Deze functie zet de coördinaten vast,
   plaatst of verplaatst de rode marker
@@ -224,6 +269,8 @@ function zetLocatie(lat, lng, zoom = 16) {
       const positie = marker.getLatLng();
       latitude = positie.lat;
       longitude = positie.lng;
+
+      wisAdres();
       await haalAdresOp(latitude, longitude);
     });
   } else {
@@ -250,32 +297,17 @@ async function haalAdresOp(lat, lng) {
       headers: { "Accept-Language": "nl" }
     });
 
-    if (!antwoord.ok) return;
-
-    const data = await antwoord.json();
-    const a = data.address || {};
-
-    const straat = a.road || a.pedestrian || a.path || a.footway || "";
-    const huisnummer = a.house_number || "";
-    const plaats = a.city || a.town || a.village ||
-      a.municipality || a.hamlet || "";
-
-    adresRegel = [straat, huisnummer].filter(Boolean).join(" ");
-    plaatsNaam = plaats;
-
-    const omschrijving = [adresRegel, plaatsNaam]
-      .filter(Boolean).join(", ");
-
-    if (omschrijving) {
-      locatieTekst.textContent = "Gekozen locatie: " + omschrijving;
-    } else {
-      locatieTekst.textContent =
-        "Locatie gekozen. De coördinaten worden meegestuurd.";
+    if (!antwoord.ok) {
+      toonGekozenAdres();
+      return;
     }
 
+    const data = await antwoord.json();
+    verwerkAdresgegevens(data.address || {});
+    toonGekozenAdres();
+
   } catch (error) {
-    locatieTekst.textContent =
-      "Locatie gekozen. De coördinaten worden meegestuurd.";
+    toonGekozenAdres();
   }
 }
 
@@ -292,6 +324,8 @@ document.getElementById("gpsKnop").addEventListener("click", function() {
   navigator.geolocation.getCurrentPosition(
     async positie => {
       try {
+        wisAdres();
+
         zetLocatie(
           positie.coords.latitude,
           positie.coords.longitude
@@ -369,15 +403,8 @@ async function zoekAdres() {
   try {
     let resultaten = [];
 
-    /*
-      Eerste poging: zoeken binnen Drenthe.
-    */
     resultaten = await zoekBijNominatim(zoekterm, true);
 
-    /*
-      Tweede poging: als niets is gevonden,
-      opnieuw zoeken zonder gebiedsbegrenzing.
-    */
     if (!resultaten.length) {
       resultaten = await zoekBijNominatim(
         zoekterm + ", Drenthe, Nederland",
@@ -385,10 +412,6 @@ async function zoekAdres() {
       );
     }
 
-    /*
-      Derde poging: de oorspronkelijke zoekterm
-      zonder gebiedsbegrenzing.
-    */
     if (!resultaten.length) {
       resultaten = await zoekBijNominatim(zoekterm, false);
     }
@@ -399,9 +422,6 @@ async function zoekAdres() {
       return;
     }
 
-    /*
-      De eerste gevonden locatie wordt direct op de kaart gezet.
-    */
     const resultaat = resultaten[0];
     const lat = Number(resultaat.lat);
     const lng = Number(resultaat.lon);
@@ -410,22 +430,22 @@ async function zoekAdres() {
       throw new Error("De adreszoeker gaf geen geldige coördinaten terug.");
     }
 
+    wisAdres();
+
+    // Eerst het adres uit het zoekresultaat bewaren.
+    verwerkAdresgegevens(resultaat.address || {});
+
     zetLocatie(lat, lng, 17);
 
-    /*
-      Eerst bevestigen we dat de marker is geplaatst.
-      Daarna halen we de adresgegevens op.
-    */
     zoekResultaat.textContent =
       "Locatie gevonden en op de kaart geplaatst. Controleer de rode marker.";
 
     toonStatus("Locatie gevonden. Controleer de rode marker op de kaart.");
 
+    // Daarna aanvullende adresgegevens ophalen.
+    // Ontbrekende gegevens worden niet overschreven.
     await haalAdresOp(lat, lng);
 
-    /*
-      Bij meerdere resultaten tonen we de andere mogelijkheden.
-    */
     if (resultaten.length > 1) {
       const uitleg = document.createElement("p");
       uitleg.textContent =
@@ -440,11 +460,20 @@ async function zoekAdres() {
 
         knop.addEventListener("click", async function() {
           try {
-            zetLocatie(Number(item.lat), Number(item.lon), 17);
+            const andereLat = Number(item.lat);
+            const andereLng = Number(item.lon);
+
+            wisAdres();
+            verwerkAdresgegevens(item.address || {});
+
+            zetLocatie(andereLat, andereLng, 17);
+
             zoekResultaat.textContent =
               "Andere locatie gekozen en op de kaart geplaatst.";
+
             toonStatus("Andere locatie gekozen. Controleer de rode marker.");
-            await haalAdresOp(Number(item.lat), Number(item.lon));
+
+            await haalAdresOp(andereLat, andereLng);
           } catch (error) {
             zoekResultaat.textContent = error.message;
           }
@@ -466,8 +495,12 @@ async function zoekAdres() {
 
 kaart.on("click", async function(e) {
   try {
+    wisAdres();
+
     zetLocatie(e.latlng.lat, e.latlng.lng);
+
     await haalAdresOp(latitude, longitude);
+
     toonStatus("Locatie gekozen. Controleer de rode marker.");
   } catch (error) {
     toonStatus(error.message, true);
@@ -487,7 +520,8 @@ function maakWhatsAppBericht(gegevens) {
     "",
     "Melder: " + gegevens.naam,
     "Telefoon: " + gegevens.telefoon,
-    "Locatie: " + (gegevens.adres || "Niet nader bekend"),
+    "Straat: " + (gegevens.straat || "Niet bekend"),
+    "Huisnummer: " + (gegevens.huisnummer || "Niet bekend"),
     "Plaats: " + (gegevens.plaats || "Niet nader bekend"),
     "Google Maps: " +
       maakGoogleMapsLink(gegevens.latitude, gegevens.longitude)
@@ -542,6 +576,8 @@ async function verstuurMelding() {
   const gegevens = {
     naam: naam,
     telefoon: telefoon,
+    straat: straatNaam,
+    huisnummer: huisnummer,
     adres: adresRegel,
     plaats: plaatsNaam,
     latitude: latitude,
@@ -554,8 +590,8 @@ async function verstuurMelding() {
     coordinator_naam: coordinator.naam,
     melder_naam: naam,
     melder_telefoon: telefoon,
-    straat: adresRegel.replace(/\s+\d+\s*$/, ""),
-    huisnummer: "",
+    straat: straatNaam,
+    huisnummer: huisnummer,
     plaats: plaatsNaam,
     locatie_bron: "GPS/kaart/adres",
     latitude: latitude,
@@ -612,7 +648,6 @@ document.getElementById("verstuurKnop")
 haalCoordinatorUitLink();
 vulMelderTelefoonInVanLink();
 
-/* Zorg dat de kaart op mobiele telefoons goed wordt weergegeven. */
 setTimeout(function() {
   kaart.invalidateSize();
 }, 300);
