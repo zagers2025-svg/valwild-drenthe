@@ -121,6 +121,9 @@ const SUPABASE_URL = "https://mrfevkkyxnmahsvcjuyp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Ho7tHTzPqsAslnExAjyqSg_thY85HPo";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const COORDINATOR_URL =
+  "https://zagers2025-svg.github.io/valwild-drenthe/coordinator.html";
+
 const coordinatoren = {
   "p. sluis": { naam: "P. Sluis", telefoon: "31623332155" },
   "n. siegers": { naam: "N. Siegers", telefoon: "31651982181" },
@@ -208,7 +211,6 @@ function wisAdres() {
   plaatsNaam = "";
 }
 
-/* Adresgegevens netjes afzonderlijk verwerken. */
 function verwerkAdresgegevens(a) {
   if (!a) return;
 
@@ -222,7 +224,6 @@ function verwerkAdresgegevens(a) {
     a.city || a.town || a.village ||
     a.municipality || a.hamlet || a.suburb || "";
 
-  // Alleen bestaande gegevens vervangen als er nieuwe gegevens zijn.
   if (nieuweStraat) straatNaam = nieuweStraat;
   if (nieuwHuisnummer) huisnummer = nieuwHuisnummer;
   if (nieuwePlaats) plaatsNaam = nieuwePlaats;
@@ -242,11 +243,6 @@ function toonGekozenAdres() {
   }
 }
 
-/*
-  Deze functie zet de coördinaten vast,
-  plaatst of verplaatst de rode marker
-  en verplaatst de kaart naar de gekozen locatie.
-*/
 function zetLocatie(lat, lng, zoom = 16) {
   lat = Number(lat);
   lng = Number(lng);
@@ -284,7 +280,7 @@ function zetLocatie(lat, lng, zoom = 16) {
     "Locatie gekozen. Controleer de rode marker op de kaart.";
 }
 
-/* ADRES OPHALEN BIJ DE GEKOZEN MARKER */
+/* ADRES OPHALEN */
 
 async function haalAdresOp(lat, lng) {
   try {
@@ -431,8 +427,6 @@ async function zoekAdres() {
     }
 
     wisAdres();
-
-    // Eerst het adres uit het zoekresultaat bewaren.
     verwerkAdresgegevens(resultaat.address || {});
 
     zetLocatie(lat, lng, 17);
@@ -442,8 +436,6 @@ async function zoekAdres() {
 
     toonStatus("Locatie gevonden. Controleer de rode marker op de kaart.");
 
-    // Daarna aanvullende adresgegevens ophalen.
-    // Ontbrekende gegevens worden niet overschreven.
     await haalAdresOp(lat, lng);
 
     if (resultaten.length > 1) {
@@ -524,14 +516,23 @@ function maakWhatsAppBericht(gegevens) {
     "Huisnummer: " + (gegevens.huisnummer || "Niet bekend"),
     "Plaats: " + (gegevens.plaats || "Niet nader bekend"),
     "Google Maps: " +
-      maakGoogleMapsLink(gegevens.latitude, gegevens.longitude)
+      maakGoogleMapsLink(gegevens.latitude, gegevens.longitude),
+    "",
+    "Coördinator: " + coordinator.naam,
+    "",
+    "OPEN HET COÖRDINATIESCHERM:",
+    COORDINATOR_URL
   ];
 
   if (gegevens.opmerking) {
-    regels.push("", "Extra informatie: " + gegevens.opmerking);
+    regels.splice(
+      regels.length - 4,
+      0,
+      "",
+      "Extra informatie: " + gegevens.opmerking
+    );
   }
 
-  regels.push("", "Coördinator: " + coordinator.naam);
   return regels.join("\n");
 }
 
