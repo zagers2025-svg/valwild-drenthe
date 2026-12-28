@@ -1,339 +1,5 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Valwild Drenthe - Coördinator</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#203027}
-    header{background:#174b35;color:#fff;padding:17px;text-align:center}
-    header h1{margin:0;font-size:22px}
-    main{max-width:950px;margin:14px auto;padding:0 12px}
-    .paneel{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #00000012}
-    h2{margin-top:0;color:#174b35;font-size:20px}
-    h3{color:#174b35;margin:0 0 8px}
-    input,button{width:100%;padding:13px;border:1px solid #cbd5ce;border-radius:8px;font-size:16px}
-    button{border:0;background:#176b43;color:#fff;font-weight:bold;cursor:pointer;margin-top:9px}
-    button:disabled{opacity:.6;cursor:wait}
-    button.secundair{background:#52665a}
-    button.rood{background:#a83232}
-    button.blauw{background:#245c9a}
-    label{display:block;font-weight:bold;margin:12px 0 5px}
-    .verborgen{display:none!important}
-    .status{margin-top:10px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-    .klein{color:#64736a;font-size:13px;line-height:1.5}
-    .melding{border:1px solid #dce5de;border-left:5px solid #c64a40;border-radius:10px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
-    .melding p{margin:5px 0;line-height:1.4}
-    .afgehandeld{border-left-color:#7a8a80}
-    .kaart-uitleg{background:#edf4ef;border-radius:8px;padding:12px;margin:10px 0;line-height:1.5}
-    #kaart{width:100%;height:52vh;min-height:360px;border-radius:10px;margin-top:10px;background:#e5e5e5}
-    .statistieken{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
-    .statistiek{background:#e4efe8;border-radius:10px;padding:12px;text-align:center}
-    .statistiek strong{display:block;font-size:23px;color:#174b35}
-    .actieknop{font-size:17px;padding:15px}
-    details summary{color:#174b35;font-weight:bold;cursor:pointer;padding:5px 0}
-    .melding-marker{width:25px;height:25px;background:#d71920;border:3px solid white;border-radius:50%;box-shadow:0 1px 6px #555}
-    .leaflet-popup-content button{width:100%;background:#176b43;color:white;border:0;border-radius:7px;padding:11px;margin-top:9px;font-size:15px}
-    @media(max-width:600px){
-      main{margin-top:10px}
-      header h1{font-size:20px}
-      #kaart{height:50vh;min-height:340px}
-      .paneel{padding:13px}
-    }
-  </style>
-</head>
-<body>
-
-<header><h1>Valwild Drenthe – Coördinator</h1></header>
-
-<main>
-
-  <!-- Alleen zichtbaar als er geen geldige inlogsessie is. -->
-  <section id="loginPanel" class="paneel verborgen">
-    <h2>Inloggen</h2>
-    <form id="loginForm">
-      <label for="email">E-mailadres</label>
-      <input id="email" type="email" autocomplete="username" required>
-
-      <label for="password">Wachtwoord</label>
-      <input id="password" type="password" autocomplete="current-password" required>
-
-      <button id="loginButton" type="submit">Inloggen</button>
-    </form>
-    <div id="loginStatus" class="status" aria-live="polite"></div>
-  </section>
-
-  <!-- Coördinatorscherm -->
-  <section id="dashboard" class="verborgen">
-
-    <section class="paneel">
-      Ingelogd als: <strong id="accountName"></strong>
-      (<span id="accountEmail"></span>)
-
-      <button id="refreshButton" type="button">Verversen</button>
-      <button id="logoutButton" class="rood" type="button">Uitloggen</button>
-
-      <div id="dashboardStatus" class="status" aria-live="polite"></div>
-    </section>
-
-    <div class="statistieken">
-      <div class="statistiek">
-        <strong id="aantalOpen">0</strong>
-        Open meldingen
-      </div>
-      <div class="statistiek">
-        <strong id="aantalVrijwilligers">0</strong>
-        Vrijwilligers
-      </div>
-    </div>
-
-    <section class="paneel">
-      <h2>Openstaande meldingen</h2>
-      <p class="klein">Nieuwe meldingen die nog opgepakt moeten worden.</p>
-      <div id="meldingenLijst">Meldingen worden geladen...</div>
-    </section>
-
-    <section class="paneel">
-      <h2>In behandeling</h2>
-      <p class="klein">Meldingen waaraan momenteel wordt gewerkt.</p>
-      <div id="inBehandelingLijst">Meldingen worden geladen...</div>
-    </section>
-
-    <section class="paneel">
-      <details>
-        <summary>Nieuwe melder uitnodigen via WhatsApp</summary>
-        <p class="klein">
-          Stuur iemand een link om een nieuwe melding door te geven.
-          De melding wordt automatisch aan jouw coördinatoraccount gekoppeld.
-          Het telefoonnummer wordt alvast ingevuld; de melder kan dit controleren of aanpassen.
-        </p>
-
-        <label for="melderTelefoon">Telefoonnummer melder</label>
-        <input id="melderTelefoon" type="tel" placeholder="Bijvoorbeeld 06 12345678">
-
-        <button id="inviteButton" type="button">
-          Verstuur meldlink via WhatsApp
-        </button>
-
-        <div id="inviteStatus" class="status" aria-live="polite"></div>
-      </details>
-    </section>
-
-    <section class="paneel">
-      <details>
-        <summary>Afgehandelde meldingen bekijken</summary>
-        <div id="afgehandeldLijst"></div>
-      </details>
-    </section>
-
-  </section>
-
-  <!-- Scherm voor het selecteren van een vrijwilliger -->
-  <section id="behandelScherm" class="verborgen">
-
-    <button id="terugKnop" class="secundair" type="button">
-      ← Terug naar meldingen
-    </button>
-
-    <section class="paneel">
-      <h2>Geselecteerde melding</h2>
-      <div id="meldingDetails"></div>
-    </section>
-
-    <section class="paneel">
-      <h2>Vrijwilligers binnen 20 km</h2>
-
-      <div class="kaart-uitleg">
-        <strong>Rood:</strong> locatie van de melding.<br>
-        <strong>Blauw:</strong> vrijwilligers met een vaste standplaats binnen 20 kilometer.<br>
-        Tik op een blauwe marker om de gegevens te bekijken en de vrijwilliger in te zetten.
-      </div>
-
-      <div id="kaart"></div>
-      <div id="kaartStatus" class="status"></div>
-    </section>
-
-    <button id="terugKnopOnder" class="secundair" type="button">
-      ← Terug naar meldingen
-    </button>
-
-  </section>
-
-</main>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://mrfevkkyxnmahsvcjuyp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Ho7tHTzPqsAslnExAjyqSg_thY85HPo";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const MELD_URL = "https://zagers2025-svg.github.io/valwild-drenthe/";
-const STRAAL_KM = 20;
-
-const COORDINATOREN = {
-  "zagers2025@gmail.com": {
-    naam:"J. Zagers",
-    telefoon:"31653134266"
-  },
-  "nanno@voor.cc": {
-    naam:"N. Siegers",
-    telefoon:"31651982181"
-  },
-  "reewild.wbe.dewieken@gmail.com": {
-    naam:"H. Jeurink",
-    telefoon:"31646434208"
-  },
-  "petervdsluis51@gmail.com": {
-    naam:"P. Sluis",
-    telefoon:"31623332155"
-  }
-};
-
-let huidigeCoordinator = null;
-let kaart = null;
-let kaartLaag = null;
-
-let meldingen = [];
-let vrijwilligers = [];
-let geselecteerdeMelding = null;
-let vrijwilligersBinnenStraal = [];
-
-let inlogControleBezig = true;
-
-const $ = id => document.getElementById(id);
-
-
-/* ALGEMENE FUNCTIES */
-
-function telefoonNormaliseren(waarde) {
-  let nummer = String(waarde || "").trim().replace(/\D/g, "");
-
-  if (nummer.startsWith("0031")) nummer = nummer.substring(4);
-  else if (nummer.startsWith("31")) nummer = nummer.substring(2);
-
-  if (nummer.startsWith("0")) nummer = nummer.substring(1);
-
-  return nummer.length === 9 ? "31" + nummer : "";
-}
-
-function geldigNederlandsNummer(nummer) {
-  return /^31[1-9][0-9]{8}$/.test(nummer);
-}
-
-function meldingNaam(m) {
-  return m.melder_naam || m.melder || m.naam || "Naam niet ingevuld";
-}
-
-function meldingTelefoon(m) {
-  return m.melder_telefoon || m.telefoon || "";
-}
-
-function datumWeergeven(datum) {
-  if (!datum) return "Onbekend";
-
-  const d = new Date(datum);
-
-  return isNaN(d.getTime())
-    ? "Onbekend"
-    : d.toLocaleString("nl-NL");
-}
-
-function statusVan(m) {
-  const s = String(m.status || "open").trim().toLowerCase();
-
-  if (s === "afgehandeld") return "afgehandeld";
-
-  if (["in behandeling","in_behandeling","in-behandeling"].includes(s)) {
-    return "in_behandeling";
-  }
-
-  return "open";
-}
-
-function afstandInKm(lat1,lon1,lat2,lon2) {
-  const rad = n => n * Math.PI / 180;
-
-  const dLat = rad(lat2-lat1);
-  const dLon = rad(lon2-lon1);
-
-  const a =
-    Math.sin(dLat/2)**2 +
-    Math.cos(rad(lat1)) *
-    Math.cos(rad(lat2)) *
-    Math.sin(dLon/2)**2;
-
-  return 6371 * 2 * Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-}
-
-function escapeHtml(v) {
-  return String(v ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  }[c]));
-}
-
-function adresVan(m) {
-  return [m.straat, m.huisnummer, m.plaats]
-    .filter(v => v !== null && v !== undefined && String(v).trim() !== "")
-    .join(" ");
-}
-
-
-/* INLOGGEN EN SESSIE CONTROLEREN */
-
-async function verwerkIngelogdeGebruiker(user) {
-  const email = String(user.email || "").trim().toLowerCase();
-
-  huidigeCoordinator = COORDINATOREN[email] || null;
-
-  if (!huidigeCoordinator) {
-    await db.auth.signOut();
-
-    $("dashboard").classList.add("verborgen");
-    $("behandelScherm").classList.add("verborgen");
-    $("loginPanel").classList.remove("verborgen");
-
-    $("loginStatus").textContent =
-      "Dit account staat niet in de lijst met vier toegestane coördinatoren. Neem contact op met de beheerder.";
-
-    return;
-  }
-
-  $("loginPanel").classList.add("verborgen");
-  $("behandelScherm").classList.add("verborgen");
-  $("dashboard").classList.remove("verborgen");
-
-  $("accountName").textContent = huidigeCoordinator.naam;
-  $("accountEmail").textContent = email;
-
-  await laadAlles();
-}
-
-
-/* Alleen inloggen als er nog geen sessie bestaat. */
-
-async function controleerInlog() {
-  $("loginPanel").classList.add("verborgen");
-  $("dashboard").classList.add("verborgen");
-  $("behandelScherm").classList.add("verborgen");
-
-  $("loginStatus").textContent = "Inlogsessie wordt gecontroleerd...";
-
-  try {
-    const {data,error} = await db.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session && data.session.user) {
-      await verwerkIngelogdeGebruiker(data.session.user);
+```html
+      "Je kunt hieronder je nieuwe wachtwoord instellen.";
     } else {
       $("loginPanel").classList.remove("verborgen");
       $("loginStatus").textContent =
@@ -348,6 +14,90 @@ async function controleerInlog() {
     inlogControleBezig = false;
   }
 }
+
+
+/* WACHTWOORD VERGETEN */
+
+$("forgotPasswordButton").addEventListener("click", async () => {
+  const email = $("email").value.trim().toLowerCase();
+
+  if (!email) {
+    $("loginStatus").textContent =
+      "Vul eerst je e-mailadres in. Klik daarna op Wachtwoord vergeten.";
+    $("email").focus();
+    return;
+  }
+
+  $("forgotPasswordButton").disabled = true;
+  $("loginStatus").textContent = "Herstelmail wordt aangevraagd...";
+
+  try {
+    const {error} = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+
+    if (error) throw error;
+
+    $("loginStatus").textContent =
+      "Als dit e-mailadres bij een coördinatoraccount hoort, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen. Controleer ook je spammap.";
+
+  } catch (error) {
+    $("loginStatus").textContent =
+      "De herstelmail kon niet worden aangevraagd: " + error.message;
+  } finally {
+    $("forgotPasswordButton").disabled = false;
+  }
+});
+
+
+/* NIEUW WACHTWOORD OPSLAAN */
+
+$("resetPasswordForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const nieuw = $("newPassword").value;
+  const controle = $("confirmPassword").value;
+
+  if (nieuw.length < 8) {
+    $("resetPasswordStatus").textContent =
+      "Het wachtwoord moet minimaal 8 tekens bevatten.";
+    return;
+  }
+
+  if (nieuw !== controle) {
+    $("resetPasswordStatus").textContent =
+      "De twee wachtwoorden zijn niet hetzelfde. Controleer ze nogmaals.";
+    return;
+  }
+
+  $("savePasswordButton").disabled = true;
+  $("resetPasswordStatus").textContent =
+    "Nieuw wachtwoord wordt opgeslagen...";
+
+  try {
+    const {data,error} = await db.auth.updateUser({
+      password: nieuw
+    });
+
+    if (error) throw error;
+
+    $("newPassword").value = "";
+    $("confirmPassword").value = "";
+
+    $("resetPasswordStatus").textContent =
+      "Je wachtwoord is gewijzigd. Je wordt nu ingelogd.";
+
+    if (data.user) {
+      await verwerkIngelogdeGebruiker(data.user);
+    }
+
+  } catch (error) {
+    $("resetPasswordStatus").textContent =
+      "Wachtwoord wijzigen is niet gelukt: " + error.message;
+  } finally {
+    $("savePasswordButton").disabled = false;
+  }
+});
 
 
 $("loginForm").addEventListener("submit", async event => {
@@ -380,6 +130,15 @@ $("loginForm").addEventListener("submit", async event => {
 
 
 db.auth.onAuthStateChange((event,session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    $("loginPanel").classList.add("verborgen");
+    $("dashboard").classList.add("verborgen");
+    $("behandelScherm").classList.add("verborgen");
+    $("resetPasswordPanel").classList.remove("verborgen");
+    $("resetPasswordStatus").textContent =
+      "Je kunt hieronder je nieuwe wachtwoord instellen.";
+  }
+
   if (event === "SIGNED_OUT") {
     location.reload();
   }
@@ -579,10 +338,6 @@ function maakMeldingKaart(m,status) {
 
   return item;
 }
-
-
-/* BEHANDELSCHERM EN VRIJWILLIGERS BINNEN 20 KM */
-
 function openBehandelScherm(m) {
   const lat=Number(m.latitude);
   const lon=Number(m.longitude);
@@ -813,10 +568,8 @@ function stuurNaarVrijwilliger(m,v) {
 
   window.location.href=
     "https://wa.me/"+tel+"?text="+encodeURIComponent(bericht);
-}
-
-
-/* STATUS VAN MELDING WIJZIGEN */
+} 
+ /* STATUS VAN MELDING WIJZIGEN */
 
 async function wijzigStatus(m,nieuweStatus) {
   const labels={
@@ -904,4 +657,4 @@ controleerInlog();
 
 </script>
 </body>
-</html>
+</html>   
